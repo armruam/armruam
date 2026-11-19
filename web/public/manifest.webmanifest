@@ -1,0 +1,10 @@
+{
+  "name": "RSC Security Management System",
+  "short_name": "RSC SMS",
+  "lang": "th",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0b3d91",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

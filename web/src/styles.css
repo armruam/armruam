@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font-family: 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+  line-height: 1.6;
+}
+input,
+select,
+textarea,
+button {
+  font-size: 16px; /* prevent iOS zoom */
+}
+@media (min-width: 640px) {
+  input,
+  select,
+  textarea,
+  button {
+    font-size: inherit;
+  }
+}
+@media print {
+  aside,
+  header,
+  footer,
+  button {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .lg\:pl-64 {
+    padding-left: 0 !important;
+  }
+}
