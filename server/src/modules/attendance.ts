@@ -71,6 +71,7 @@ export const correctionsDef = defineResource({
   dateFilter: 'work_date',
   defaultSort: 't.created_at DESC',
   scope: { site: 't.site_id', employee: 't.employee_id' },
+  updateSchema: z.object({ reason: zReq(500) }).partial(),
   stamp: { created: 'requested_by' },
   canUpdate: () => 'คำขอแก้ไขเวลาแก้ไขไม่ได้ ให้ยกเลิกแล้วยื่นใหม่',
   beforeWrite: async (ctx, data) => {

@@ -107,6 +107,18 @@ describe('data scope: no cross-project access by editing URL', () => {
     expect(create.status).toBe(403);
   });
 
+  it('dropdown lookups are scoped (guard sees only own site / own record)', async () => {
+    const guard = await as('guard');
+    const s = await guard.call('GET', '/api/lookups/sites');
+    expect(s.status).toBe(200);
+    expect(s.body.data.map((x: { code: string }) => x.code)).toEqual(['S01']);
+    const e = await guard.call('GET', '/api/lookups/employees');
+    expect(e.body.data.length).toBe(1);
+    expect(e.body.data[0].id).toBe(guard.me.user.employee_id);
+    const a = await area.call('GET', '/api/lookups/sites');
+    expect(a.body.data.length).toBe(2);
+  });
+
   it('invalid UUIDs do not error (404)', async () => {
     expect((await area.call('GET', '/api/incidents/not-a-uuid')).status).toBe(404);
     expect((await area.call('GET', "/api/incidents/1' OR '1'='1")).status).toBe(404);

@@ -1,0 +1,42 @@
+# Local / staging stack. For production use a managed PostgreSQL with backups and set secrets via your orchestrator.
+#   cp .env.example .env   # fill SESSION_SECRET, PII_ENCRYPTION_KEY, POSTGRES_PASSWORD
+#   docker compose up -d db
+#   docker compose run --rm app node server/dist/db/migrate-cli.js
+#   docker compose run --rm -e ADMIN_EMAIL=you@example.com app node server/dist/cli/create-admin.js
+#   docker compose up -d app
+services:
+  db:
+    image: postgres:16-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: rsc
+      POSTGRES_USER: rsc_app
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rsc_app -d rsc"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: rsc-sms:latest
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://rsc_app:${POSTGRES_PASSWORD}@db:5432/rsc
+      DATABASE_SSL: "false"
+      STORAGE_DIR: /var/lib/rsc/storage
+    ports:
+      - "127.0.0.1:3000:3000"   # put a TLS reverse proxy (nginx/Caddy/Cloud LB) in front
+    volumes:
+      - files:/var/lib/rsc/storage
+
+volumes:
+  pgdata:
+  files:

@@ -45,12 +45,14 @@ export async function computeDashboard(db: pg.Pool, auth: Parameters<typeof scop
       `SELECT coalesce(sum(CASE WHEN doc_type = 'credit_note' THEN -subtotal ELSE subtotal END),0) AS revenue,
               count(*) FILTER (WHERE doc_type IN ('invoice','tax_invoice'))::int AS invoices
          FROM invoices WHERE status NOT IN ('draft','cancelled') AND doc_type IN ('invoice','tax_invoice','credit_note')
-          AND issue_date >= $2::date AND issue_date < ($2::date + interval '1 month')
+          AND coalesce(period_start, issue_date) >= $2::date AND coalesce(period_start, issue_date) < ($2::date + interval '1 month')
           AND (site_id = ANY($1::uuid[]) OR (site_id IS NULL AND client_id = ANY($3::uuid[])))`,
       [...P, clientIds],
     ),
     db.query(
-      `SELECT coalesce(sum(pi.gross_income),0) AS payroll_gross, coalesce(sum(pi.sso_employer),0) AS sso_employer
+      `SELECT coalesce(sum(pi.gross_income),0) AS payroll_gross, coalesce(sum(pi.sso_employer),0) AS sso_employer,
+              (SELECT count(*)::int FROM payroll_runs r2 WHERE r2.run_type = 'regular' AND r2.status IN ('approved','paid','locked')
+                 AND r2.period_start >= $2::date AND r2.period_start < ($2::date + interval '1 month')) AS approved_runs
          FROM payroll_items pi JOIN payroll_runs pr ON pr.id = pi.payroll_run_id
         WHERE pr.status IN ('approved','paid','locked','reversed') AND pr.period_start >= $2::date AND pr.period_start < ($2::date + interval '1 month')
           AND (pi.site_id = ANY($1::uuid[]) ${filtered ? '' : 'OR pi.site_id IS NULL'})`,
@@ -115,7 +117,7 @@ export async function computeDashboard(db: pg.Pool, auth: Parameters<typeof scop
        SELECT to_char(m, 'YYYY-MM') AS month,
               (SELECT coalesce(sum(CASE WHEN doc_type = 'credit_note' THEN -subtotal ELSE subtotal END),0) FROM invoices
                 WHERE status NOT IN ('draft','cancelled') AND doc_type IN ('invoice','tax_invoice','credit_note')
-                  AND issue_date >= m AND issue_date < m + interval '1 month'
+                  AND coalesce(period_start, issue_date) >= m AND coalesce(period_start, issue_date) < m + interval '1 month'
                   AND (site_id = ANY($1::uuid[]) OR (site_id IS NULL AND client_id = ANY($3::uuid[])))) AS revenue,
               (SELECT coalesce(sum(pi.gross_income + pi.sso_employer),0) FROM payroll_items pi JOIN payroll_runs pr ON pr.id = pi.payroll_run_id
                 WHERE pr.status IN ('approved','paid','locked','reversed') AND pr.period_start >= m AND pr.period_start < m + interval '1 month'
@@ -175,6 +177,8 @@ export async function computeDashboard(db: pg.Pool, auth: Parameters<typeof scop
   const kpis = {
     revenue: round2(revenue),
     total_cost: round2(totalCost),
+    // false = no approved regular payroll for this month yet -> profit figures exclude labour cost
+    labour_cost_final: cost.rows[0].approved_runs > 0,
     labour_cost: round2(labour),
     gross_profit: round2(grossProfit),
     gross_margin: revenue ? round2((grossProfit / revenue) * 100) : 0,

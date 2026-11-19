@@ -1,0 +1,12 @@
+node_modules
+server/dist
+web/dist
+storage
+backups
+test-results
+coverage
+.git
+.env
+.env.*
+!.env.example
+*.log

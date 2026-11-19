@@ -30,7 +30,8 @@ export interface ResourceDef {
   name: string;
   table: string;
   perms: { read: string | string[]; write: string | string[]; delete?: string; export?: string };
-  createSchema: z.ZodObject<z.ZodRawShape> | z.ZodEffects<z.ZodObject<z.ZodRawShape>>;
+  /** may contain refinements (zod 4); then `updateSchema` must be given because refined objects cannot be `.partial()`-ed */
+  createSchema: z.ZodObject<z.ZodRawShape>;
   updateSchema?: z.ZodObject<z.ZodRawShape>;
   select?: string;
   joins?: string;
@@ -219,9 +220,7 @@ export async function createRow(app: FastifyInstance, def: ResourceDef, req: Fas
 }
 
 export async function updateRow(app: FastifyInstance, def: ResourceDef, req: FastifyRequest, auth: AuthContext, id: string, body: unknown): Promise<Row> {
-  const base =
-    def.updateSchema ?? (def.createSchema instanceof z.ZodEffects ? def.createSchema.innerType().partial() : def.createSchema.partial());
-  const schema = base.merge(optionalReason);
+  const schema = updateSchemaOf(def).extend(optionalReason.shape);
   const { _reason, ...parsed } = schema.parse(body ?? {}) as Row & { _reason?: string };
   return withTx(app.db, async (db) => {
     const existing = await fetchScoped(db, def, auth, id, true);
@@ -271,8 +270,18 @@ export async function listRows(app: FastifyInstance, def: ResourceDef, auth: Aut
 }
 
 /** Registers GET list, GET :id, POST, PATCH :id, DELETE :id, GET export for a resource. */
+function updateSchemaOf(def: ResourceDef): z.ZodObject<z.ZodRawShape> {
+  if (def.updateSchema) return def.updateSchema;
+  try {
+    return def.createSchema.partial() as unknown as z.ZodObject<z.ZodRawShape>;
+  } catch {
+    throw new Error(`resource "${def.name}": createSchema has refinements, provide an explicit updateSchema`);
+  }
+}
+
 export function registerResource(app: FastifyInstance, def: ResourceDef, opts: { create?: boolean; update?: boolean } = {}) {
   const base = `/api/${def.name}`;
+  if (opts.update !== false) updateSchemaOf(def); // fail fast at startup, not at request time
 
   app.get(base, async (req) => {
     const auth = assertPerm(req, def.perms.read);
@@ -352,7 +361,7 @@ export const zOptDate = z
   .union([zDate, z.literal(''), z.null()])
   .optional()
   .transform((v) => (v === '' ? null : v));
-export const zMoney = z.coerce.number({ invalid_type_error: 'ต้องเป็นตัวเลข' }).min(0, 'ต้องไม่ติดลบ').max(1e11);
+export const zMoney = z.coerce.number({ error: 'ต้องเป็นตัวเลข' }).min(0, 'ต้องไม่ติดลบ').max(1e11);
 export const zPhone = z
   .string()
   .trim()

@@ -41,17 +41,20 @@ describe('audit log', () => {
 describe('dashboard aggregation uses real data', () => {
   it('revenue equals SQL sum of issued invoices for the month; scope narrows results', async () => {
     const exec = await as('executive');
-    const [m] = await q(`SELECT to_char(issue_date,'YYYY-MM') m FROM invoices WHERE status <> 'draft' AND status <> 'cancelled' AND doc_type = 'tax_invoice' ORDER BY issue_date LIMIT 1`);
+    const [m] = await q(`SELECT to_char(coalesce(period_start, issue_date),'YYYY-MM') m FROM invoices WHERE status <> 'draft' AND status <> 'cancelled' AND doc_type = 'tax_invoice' AND period_start IS NOT NULL ORDER BY period_start DESC LIMIT 1`);
     const r = await exec.call('GET', `/api/dashboard?month=${m.m}`);
     expect(r.status).toBe(200);
     const [db] = await q(
       `SELECT coalesce(sum(CASE WHEN doc_type='credit_note' THEN -subtotal ELSE subtotal END),0) s FROM invoices
-        WHERE status NOT IN ('draft','cancelled') AND doc_type IN ('invoice','tax_invoice','credit_note') AND to_char(issue_date,'YYYY-MM') = $1`,
+        WHERE status NOT IN ('draft','cancelled') AND doc_type IN ('invoice','tax_invoice','credit_note') AND to_char(coalesce(period_start, issue_date),'YYYY-MM') = $1`,
       [m.m],
     );
     expect(r.body.data.kpis.revenue).toBeCloseTo(Number(db.s), 2);
     const [emps] = await q(`SELECT count(*)::int n FROM employees WHERE status = 'active' AND deleted_at IS NULL`);
     expect(r.body.data.kpis.active_employees).toBe(emps.n);
+    // revenue month = service period month; seeded locked payroll exists for that month -> labour cost is final
+    expect(r.body.data.kpis.labour_cost_final).toBe(true);
+    expect(r.body.data.kpis.labour_cost).toBeGreaterThan(0);
     const area = await as('area');
     const a = await area.call('GET', `/api/dashboard?month=${m.m}`);
     expect(a.body.data.siteCount).toBe(2);

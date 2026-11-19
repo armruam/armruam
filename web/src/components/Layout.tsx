@@ -186,7 +186,10 @@ export function Layout() {
           <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setOpen(true)} aria-label="เปิดเมนู" data-testid="menu-btn">
             ☰
           </button>
-          <p className="truncate text-sm font-semibold text-rsc-900 sm:text-base">บริษัท รักษาความปลอดภัย รวมพล เซฟตี้ คอนโทรล จำกัด</p>
+          <p className="min-w-0 truncate text-sm font-semibold text-rsc-900 sm:text-base">
+            <span className="sm:hidden">RSC Security</span>
+            <span className="hidden sm:inline">บริษัท รักษาความปลอดภัย รวมพล เซฟตี้ คอนโทรล จำกัด</span>
+          </p>
           <div className="ml-auto flex items-center gap-2">
             {queued > 0 && (
               <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800" title="รายการรอส่งเมื่อออนไลน์">
@@ -200,11 +203,13 @@ export function Layout() {
               <p className="text-sm font-medium text-slate-800">{me?.user.full_name}</p>
               <p className="text-[11px] text-slate-500">{me?.roles.map((r) => label('role', r)).join(', ')}</p>
             </div>
-            <button className="rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" onClick={() => nav('/account')}>
-              บัญชี
+            <button className="whitespace-nowrap rounded-lg border border-slate-300 px-2 py-1 text-xs text-slate-600 hover:bg-slate-50" onClick={() => nav('/account')} aria-label="บัญชีของฉัน">
+              <span className="sm:hidden">👤</span>
+              <span className="hidden sm:inline">บัญชี</span>
             </button>
-            <button className="rounded-lg bg-slate-800 px-2 py-1 text-xs text-white hover:bg-slate-900" onClick={() => void logout().then(() => nav('/login'))} data-testid="logout-btn">
-              ออกจากระบบ
+            <button className="whitespace-nowrap rounded-lg bg-slate-800 px-2 py-1 text-xs text-white hover:bg-slate-900" onClick={() => void logout().then(() => nav('/login'))} data-testid="logout-btn" aria-label="ออกจากระบบ">
+              <span className="sm:hidden">ออก</span>
+              <span className="hidden sm:inline">ออกจากระบบ</span>
             </button>
           </div>
         </header>

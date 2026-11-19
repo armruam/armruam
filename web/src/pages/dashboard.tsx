@@ -65,8 +65,13 @@ export function DashboardPage() {
         <ErrorState error={error} onRetry={() => void refetch()} />
       ) : k ? (
         <div className="space-y-4">
+          {!k.labour_cost_final && (
+            <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800" role="status" data-testid="labour-pending">
+              ⚠️ ยังไม่มี Payroll ที่อนุมัติสำหรับเดือนนี้ — ต้นทุนค่าแรง, Gross Profit และ Net Margin ยังไม่รวมค่าแรงจริง
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <StatCard testId="kpi-revenue" label="รายได้รายเดือน (ก่อน VAT)" value={fmtMoney(k.revenue, 0)} sub="จากใบแจ้งหนี้ที่ออกแล้ว หักใบลดหนี้" />
+            <StatCard testId="kpi-revenue" label="รายได้รายเดือน (ก่อน VAT)" value={fmtMoney(k.revenue, 0)} sub="ตามงวดบริการของใบแจ้งหนี้ที่ออกแล้ว หักใบลดหนี้" />
             <StatCard testId="kpi-cost" label="ต้นทุนรวม" value={fmtMoney(k.total_cost, 0)} sub={`ค่าแรง ${fmtMoney(k.labour_cost, 0)}`} tone="yellow" />
             <StatCard testId="kpi-gp" label="Gross Profit" value={fmtMoney(k.gross_profit, 0)} sub={`Gross Margin ${fmtPct(k.gross_margin)}`} tone={k.gross_profit >= 0 ? 'green' : 'red'} />
             <StatCard label="Net Margin" value={fmtPct(k.net_margin)} sub="จากต้นทุนที่บันทึกในระบบ" tone={k.net_margin >= 0 ? 'green' : 'red'} />

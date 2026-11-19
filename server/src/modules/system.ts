@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { writeAudit } from '../lib/audit.js';
 import { notFound } from '../lib/errors.js';
 import { assertPerm, requireAuth } from '../lib/rbac.js';
-import { zDate } from '../lib/resource.js';
+import { scopeSql, zDate } from '../lib/resource.js';
 import { isUuid } from '../lib/util.js';
 
 const startedAt = new Date();
@@ -180,6 +180,47 @@ export async function systemRoutes(app: FastifyInstance) {
       [q.q ?? null],
     );
     return { data: rows, total: rows.length, page: 1, pageSize: 200 };
+  });
+
+  // Scoped option lists for dropdowns: minimal fields, always filtered by the caller's data scope
+  app.get('/api/lookups/sites', async (req) => {
+    const auth = requireAuth(req);
+    const q = z.object({ client_id: z.string().uuid().optional(), q: z.string().max(100).optional() }).parse(req.query);
+    const params: unknown[] = [];
+    const scope = scopeSql({ site: 't.id' }, auth, params);
+    params.push(q.client_id ?? null);
+    const pClient = `$${params.length}`;
+    params.push(q.q ?? null);
+    const pQ = `$${params.length}`;
+    const { rows } = await app.db.query(
+      `SELECT t.id, t.code, t.name, t.client_id FROM sites t
+        WHERE t.deleted_at IS NULL AND ${scope}
+          AND (${pClient}::uuid IS NULL OR t.client_id = ${pClient}::uuid)
+          AND (${pQ}::text IS NULL OR t.name ILIKE '%' || ${pQ}::text || '%' OR t.code ILIKE '%' || ${pQ}::text || '%')
+        ORDER BY t.code LIMIT 500`,
+      params,
+    );
+    return { data: rows, total: rows.length, page: 1, pageSize: 500 };
+  });
+
+  app.get('/api/lookups/employees', async (req) => {
+    const auth = requireAuth(req);
+    const q = z.object({ status: z.string().max(60).optional(), q: z.string().max(100).optional() }).parse(req.query);
+    const params: unknown[] = [];
+    const scope = scopeSql({ site: 't.home_site_id', employee: 't.id' }, auth, params);
+    params.push(q.status ? q.status.split(',') : null);
+    const pStatus = `$${params.length}`;
+    params.push(q.q ?? null);
+    const pQ = `$${params.length}`;
+    const { rows } = await app.db.query(
+      `SELECT t.id, t.employee_code, t.first_name || ' ' || t.last_name AS full_name, t.home_site_id, t.status FROM employees t
+        WHERE t.deleted_at IS NULL AND ${scope}
+          AND (${pStatus}::text[] IS NULL OR t.status = ANY(${pStatus}::text[]))
+          AND (${pQ}::text IS NULL OR t.employee_code ILIKE '%' || ${pQ}::text || '%' OR t.first_name ILIKE '%' || ${pQ}::text || '%')
+        ORDER BY t.employee_code LIMIT 1000`,
+      params,
+    );
+    return { data: rows, total: rows.length, page: 1, pageSize: 1000 };
   });
 
   app.get('/api/lookups/roles', async (req) => {

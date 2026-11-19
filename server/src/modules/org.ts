@@ -197,26 +197,27 @@ export const requirementsDef = defineResource({
   scope: { site: 'p.site_id' },
 });
 
+const contractFields = z.object({
+  contract_no: zReq(40),
+  client_id: zUuid,
+  site_id: zOptUuid,
+  title: zReq(),
+  start_date: zDate,
+  end_date: zDate,
+  monthly_value: zMoney,
+  guards_count: z.coerce.number().int().min(0).max(1000).default(0),
+  billing_day: z.coerce.number().int().min(1).max(31).default(25),
+  payment_term_days: z.coerce.number().int().min(0).max(365).default(30),
+  penalty_terms: zOptText(2000),
+  notes: zOptText(),
+});
+
 export const contractsDef = defineResource({
   name: 'contracts',
   table: 'contracts',
   perms: { read: 'contracts:read', write: 'contracts:write', delete: 'contracts:write' },
-  createSchema: z
-    .object({
-      contract_no: zReq(40),
-      client_id: zUuid,
-      site_id: zOptUuid,
-      title: zReq(),
-      start_date: zDate,
-      end_date: zDate,
-      monthly_value: zMoney,
-      guards_count: z.coerce.number().int().min(0).max(1000).default(0),
-      billing_day: z.coerce.number().int().min(1).max(31).default(25),
-      payment_term_days: z.coerce.number().int().min(0).max(365).default(30),
-      penalty_terms: zOptText(2000),
-      notes: zOptText(),
-    })
-    .refine((v) => v.end_date >= v.start_date, { message: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม', path: ['end_date'] }),
+  createSchema: contractFields.refine((v) => v.end_date >= v.start_date, { message: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม', path: ['end_date'] }),
+  updateSchema: contractFields.partial(),
   select: 'c.name AS client_name, s.name AS site_name',
   joins: 'JOIN clients c ON c.id = t.client_id LEFT JOIN sites s ON s.id = t.site_id',
   search: ['contract_no', 'title', 'c.name'],

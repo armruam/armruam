@@ -21,26 +21,40 @@ export const unprocessable = (msg: string, details?: unknown) => new AppError(42
 
 type ZIssue = ZodError['issues'][number];
 
+/** zod default (English) messages are replaced by Thai; custom messages from schemas are kept. */
+const isDefaultMsg = (m?: string) => !m || /^(Invalid|Too (small|big)|Expected|Required|Unrecognized)/.test(m);
+
 const zodMessageTh = (issue: ZIssue): string => {
+  if (!isDefaultMsg(issue.message)) return issue.message;
+  const i = issue as ZIssue & { origin?: string; minimum?: number | bigint; maximum?: number | bigint; format?: string; errors?: ZIssue[][] };
   switch (issue.code) {
     case 'invalid_type':
-      return issue.received === 'undefined' || issue.received === 'null' ? 'จำเป็นต้องระบุ' : 'รูปแบบข้อมูลไม่ถูกต้อง';
+      return /received (undefined|null)/.test(issue.message ?? '') ? 'จำเป็นต้องระบุ' : 'รูปแบบข้อมูลไม่ถูกต้อง';
     case 'too_small':
-      return issue.type === 'string' ? `ต้องมีอย่างน้อย ${issue.minimum} ตัวอักษร` : `ต้องไม่น้อยกว่า ${issue.minimum}`;
+      if (i.origin === 'string') return `ต้องมีอย่างน้อย ${i.minimum} ตัวอักษร`;
+      if (i.origin === 'array') return `ต้องมีอย่างน้อย ${i.minimum} รายการ`;
+      return `ต้องไม่น้อยกว่า ${i.minimum}`;
     case 'too_big':
-      return issue.type === 'string' ? `ต้องไม่เกิน ${issue.maximum} ตัวอักษร` : `ต้องไม่เกิน ${issue.maximum}`;
-    case 'invalid_enum_value':
+      if (i.origin === 'string') return `ต้องไม่เกิน ${i.maximum} ตัวอักษร`;
+      if (i.origin === 'array') return `ต้องไม่เกิน ${i.maximum} รายการ`;
+      return `ต้องไม่เกิน ${i.maximum}`;
+    case 'invalid_value':
       return 'ค่าที่เลือกไม่ถูกต้อง';
-    case 'invalid_string':
-      if (issue.validation === 'email') return 'อีเมลไม่ถูกต้อง';
-      if (issue.validation === 'uuid') return 'รหัสอ้างอิงไม่ถูกต้อง';
-      return issue.message && !issue.message.startsWith('Invalid') ? issue.message : 'รูปแบบไม่ถูกต้อง';
-    case 'invalid_date':
-      return 'วันที่ไม่ถูกต้อง';
+    case 'invalid_format':
+      if (i.format === 'email') return 'อีเมลไม่ถูกต้อง';
+      if (i.format === 'uuid' || i.format === 'guid') return 'รหัสอ้างอิงไม่ถูกต้อง';
+      if (i.format === 'datetime' || i.format === 'date') return 'วันที่/เวลาไม่ถูกต้อง';
+      return 'รูปแบบไม่ถูกต้อง';
     case 'unrecognized_keys':
       return 'มีฟิลด์ที่ไม่รู้จัก';
+    case 'invalid_union': {
+      // Prefer the most specific branch error (e.g. checksum / regex message) over generic type mismatch
+      const branchIssues = (i.errors ?? []).flat();
+      const specific = branchIssues.find((b) => b.code !== 'invalid_type' && b.code !== 'invalid_value') ?? branchIssues.find((b) => b.code !== 'invalid_value');
+      return specific ? zodMessageTh(specific) : 'ข้อมูลไม่ถูกต้อง';
+    }
     default:
-      return issue.message && !/^(Invalid|Expected|Required)/.test(issue.message) ? issue.message : 'ข้อมูลไม่ถูกต้อง';
+      return 'ข้อมูลไม่ถูกต้อง';
   }
 };
 

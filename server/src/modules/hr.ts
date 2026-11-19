@@ -164,20 +164,24 @@ export const employeesDef = defineResource({
 
 // Allow "home_site_id" null for HQ staff only when user has global scope (enforced by engine: create without site requires all-scope)
 
+const empDocFields = z.object({
+  employee_id: zUuid,
+  doc_type: z.enum(['id_card', 'guard_license', 'criminal_record', 'health_check', 'application', 'employment_contract', 'house_registration', 'education', 'other']),
+  doc_no: zOptText(60),
+  issue_date: zOptDate,
+  expiry_date: zOptDate,
+  notes: zOptText(500),
+});
+
 export const empDocsDef = defineResource({
   name: 'employee-documents',
   table: 'employee_documents',
   perms: { read: 'employees:read', write: 'employees:write', delete: 'employees:write' },
-  createSchema: z
-    .object({
-      employee_id: zUuid,
-      doc_type: z.enum(['id_card', 'guard_license', 'criminal_record', 'health_check', 'application', 'employment_contract', 'house_registration', 'education', 'other']),
-      doc_no: zOptText(60),
-      issue_date: zOptDate,
-      expiry_date: zOptDate,
-      notes: zOptText(500),
-    })
-    .refine((v) => !v.issue_date || !v.expiry_date || v.expiry_date >= v.issue_date, { message: 'วันหมดอายุต้องไม่ก่อนวันออก', path: ['expiry_date'] }),
+  createSchema: empDocFields.refine((v) => !v.issue_date || !v.expiry_date || v.expiry_date >= v.issue_date, {
+    message: 'วันหมดอายุต้องไม่ก่อนวันออก',
+    path: ['expiry_date'],
+  }),
+  updateSchema: empDocFields.omit({ employee_id: true }).partial(),
   select: `(e.first_name || ' ' || e.last_name) AS employee_name, e.employee_code,
            CASE WHEN t.expiry_date IS NULL THEN NULL ELSE (t.expiry_date - current_date) END AS days_left`,
   joins: 'JOIN employees e ON e.id = t.employee_id',

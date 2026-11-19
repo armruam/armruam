@@ -163,22 +163,23 @@ export const swapsDef = defineResource({
   },
 });
 
+const leaveFields = z.object({
+  employee_id: zUuid.optional(),
+  site_id: zOptUuid,
+  leave_type: z.enum(['sick', 'personal', 'annual', 'maternity', 'ordination', 'military', 'other']),
+  start_date: zDate,
+  end_date: zDate,
+  days: z.coerce.number().min(0.5).max(120).optional(),
+  reason: zReq(500),
+  is_paid: z.boolean().default(false),
+});
+
 export const leaveDef = defineResource({
   name: 'leave-requests',
   table: 'leave_requests',
   perms: { read: 'leave:read', write: 'leave:request' },
-  createSchema: z
-    .object({
-      employee_id: zUuid.optional(),
-      site_id: zOptUuid,
-      leave_type: z.enum(['sick', 'personal', 'annual', 'maternity', 'ordination', 'military', 'other']),
-      start_date: zDate,
-      end_date: zDate,
-      days: z.coerce.number().min(0.5).max(120).optional(),
-      reason: zReq(500),
-      is_paid: z.boolean().default(false),
-    })
-    .refine((v) => v.end_date >= v.start_date, { message: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม', path: ['end_date'] }),
+  createSchema: leaveFields.refine((v) => v.end_date >= v.start_date, { message: 'วันสิ้นสุดต้องไม่ก่อนวันเริ่ม', path: ['end_date'] }),
+  updateSchema: leaveFields.omit({ employee_id: true }).partial(),
   select: `e.employee_code, (e.first_name || ' ' || e.last_name) AS employee_name, s.name AS site_name`,
   joins: 'JOIN employees e ON e.id = t.employee_id LEFT JOIN sites s ON s.id = coalesce(t.site_id, e.home_site_id)',
   search: ['e.employee_code', 'e.first_name', 'e.last_name'],

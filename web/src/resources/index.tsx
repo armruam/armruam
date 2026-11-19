@@ -6,10 +6,10 @@ import { Badge, StatusBadge } from '../components/ui';
 
 // ---------------- shared remote lookups ----------------
 export const R = {
-  sites: { endpoint: '/sites', label: (r: Row) => `${r.code} ${r.name}` },
+  sites: { endpoint: '/lookups/sites', label: (r: Row) => `${r.code} ${r.name}` },
   clients: { endpoint: '/clients', label: (r: Row) => `${r.code} ${r.name}` },
-  employees: { endpoint: '/employees', label: (r: Row) => `${r.employee_code} ${r.full_name}`, query: { status: 'active' } },
-  allEmployees: { endpoint: '/employees', label: (r: Row) => `${r.employee_code} ${r.full_name}` },
+  employees: { endpoint: '/lookups/employees', label: (r: Row) => `${r.employee_code} ${r.full_name}`, query: { status: 'active' } },
+  allEmployees: { endpoint: '/lookups/employees', label: (r: Row) => `${r.employee_code} ${r.full_name}` },
   shifts: { endpoint: '/shifts', label: (r: Row) => `${r.code} ${r.name}` },
   posts: { endpoint: '/posts', label: (r: Row) => `${r.site_name} • ${r.name}`, query: (v: Row) => (v.site_id ? { site_id: v.site_id } : {}) },
   users: { endpoint: '/lookups/users', label: (r: Row) => r.full_name },
