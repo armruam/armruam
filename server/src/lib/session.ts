@@ -47,7 +47,8 @@ const PUBLIC_ROUTES = [
 export function registerSessionHook(app: FastifyInstance) {
   app.decorateRequest('auth', null);
 
-  app.addHook('onRequest', async (req) => {
+  // preValidation: runs after route-level onRequest hooks (rate limiting), so throttling happens before any DB lookup
+  app.addHook('preValidation', async (req) => {
     const url = req.url.split('?')[0];
     if (!url.startsWith('/api/')) return;
     const isPublic = PUBLIC_ROUTES.some((r) => r.test(url));

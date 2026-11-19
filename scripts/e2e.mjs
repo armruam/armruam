@@ -101,6 +101,22 @@ try {
   await page.waitForSelector('[data-testid=data-table] >> text=ลูกค้าทดสอบ E2E', { timeout: 10000 });
   record('search finds created record', true);
 
+  // ---------------------------------------------------------------- 3b) inspection with checklist -> score computed server-side
+  await page.goto(`${BASE}/inspections`);
+  await page.click('[data-testid=create-btn]');
+  await page.waitForSelector('[data-testid=checklist-checklist]');
+  await page.waitForFunction(() => document.querySelectorAll('[data-testid=f-site_id] option').length > 1, null, { timeout: 10000 });
+  await page.selectOption('[data-testid=f-site_id]', { index: 1 });
+  await page.selectOption('#f-inspection_type', 'surprise');
+  const boxes = page.locator('[data-testid=checklist-checklist] input[type=checkbox]');
+  await boxes.nth(0).uncheck();
+  await boxes.nth(1).uncheck();
+  await page.click('[data-testid=save-btn]');
+  await page.waitForSelector('text=เพิ่มข้อมูลแล้ว', { timeout: 10000 });
+  await page.waitForSelector('[data-testid=data-table] >> text=66.7', { timeout: 10000 }).catch(() => undefined);
+  const scoreShown = await page.locator('[data-testid=data-table] >> text=66.7').count();
+  record('inspection checklist saved and score computed (4/6 = 66.67)', scoreShown > 0);
+
   // ---------------------------------------------------------------- 4) payroll detail page
   await page.goto(`${BASE}/payroll`);
   await page.click('[data-testid=data-table] a >> nth=0');

@@ -14,6 +14,7 @@ import { MePage, NotificationsPage, PatrolScanPage, PayslipsPage } from './pages
 import * as C from './resources';
 
 const resourceRoutes: [string, ResourceConfig][] = [
+  ['branches', C.branchesConfig],
   ['clients', C.clientsConfig],
   ['client-contacts', C.contactsConfig],
   ['sites', C.sitesConfig],

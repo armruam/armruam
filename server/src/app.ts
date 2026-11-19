@@ -11,10 +11,10 @@ import Fastify, { type FastifyInstance } from 'fastify';
 import type pg from 'pg';
 import type { AppConfig } from './config.js';
 import { createPool } from './db/pool.js';
-import { FieldCipher } from './lib/crypto.js';
+import { FieldCipher, sha256 } from './lib/crypto.js';
 import { errorHandler } from './lib/errors.js';
 import { type FileStorage, LocalFileStorage } from './lib/files.js';
-import { registerSessionHook } from './lib/session.js';
+import { cookieName, registerSessionHook } from './lib/session.js';
 import { adminRoutes } from './modules/admin.js';
 import { aiRoutes } from './modules/ai.js';
 import { attendanceRoutes } from './modules/attendance.js';
@@ -120,6 +120,11 @@ export async function buildApp(opts: BuildOptions): Promise<FastifyInstance> {
     max: config.RATE_LIMIT_MAX,
     timeWindow: '1 minute',
     allowList: (req) => !req.url.startsWith('/api/'),
+    // Key by session (many guards/office staff can share one NAT IP); anonymous traffic keyed by IP
+    keyGenerator: (req) => {
+      const token = req.cookies?.[cookieName(config.isProd)];
+      return token ? `s:${sha256(token).slice(0, 24)}` : `ip:${req.ip}`;
+    },
     errorResponseBuilder: () => ({
       statusCode: 429,
       code: 'RATE_LIMITED',

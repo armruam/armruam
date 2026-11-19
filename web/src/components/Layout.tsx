@@ -30,6 +30,7 @@ export const NAV: NavGroup[] = [
   {
     title: 'ลูกค้าและโครงการ',
     items: [
+      { to: '/branches', label: 'สาขา', perm: ['branches:read', 'branches:write'], icon: '🏬' },
       { to: '/clients', label: 'ลูกค้า', perm: ['clients:read'], icon: '🏢' },
       { to: '/client-contacts', label: 'ผู้ติดต่อลูกค้า', perm: ['clients:read'], icon: '📇' },
       { to: '/sites', label: 'หน่วยงาน/โครงการ', perm: ['sites:read'], icon: '📍' },

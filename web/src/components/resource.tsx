@@ -12,7 +12,7 @@ export interface Option {
 export interface FieldDef {
   name: string;
   label: string;
-  type?: 'text' | 'textarea' | 'number' | 'money' | 'date' | 'datetime' | 'select' | 'remote' | 'checkbox' | 'email' | 'tel' | 'password';
+  type?: 'text' | 'textarea' | 'number' | 'money' | 'date' | 'datetime' | 'select' | 'remote' | 'checkbox' | 'email' | 'tel' | 'password' | 'checklist';
   required?: boolean;
   options?: Option[];
   remote?: { endpoint: string; label: (r: Row) => string; query?: Record<string, unknown> | ((v: Row) => Record<string, unknown>) };
@@ -137,6 +137,34 @@ export function FormFields({ fields, values, setValues, errors, mode }: { fields
             case 'remote':
               input = <RemoteSelect value={v} onChange={(x) => set(f.name, x)} remote={f.remote!} error={err} testId={id} values={values} />;
               break;
+            case 'checklist': {
+              const items: { item: string; passed: boolean; note?: string }[] = Array.isArray(v) ? v : [];
+              const upd = (next: typeof items) => set(f.name, next);
+              input = (
+                <div className="space-y-2" data-testid={`checklist-${f.name}`}>
+                  {items.map((it, i) => (
+                    <div key={i} className="flex flex-wrap items-center gap-2">
+                      <input className={`${inputCls()} min-w-0 flex-1`} value={it.item} placeholder="หัวข้อตรวจ" onChange={(e) => upd(items.map((x, j) => (j === i ? { ...x, item: e.target.value } : x)))} />
+                      <label className="flex items-center gap-1 text-sm">
+                        <input type="checkbox" checked={it.passed} onChange={(e) => upd(items.map((x, j) => (j === i ? { ...x, passed: e.target.checked } : x)))} /> ผ่าน
+                      </label>
+                      <button type="button" className="text-xs text-red-600" onClick={() => upd(items.filter((_, j) => j !== i))}>
+                        ลบ
+                      </button>
+                    </div>
+                  ))}
+                  <button type="button" className="text-sm text-rsc-700 hover:underline" onClick={() => upd([...items, { item: '', passed: true }])}>
+                    + เพิ่มหัวข้อตรวจ
+                  </button>
+                  {items.length > 0 && (
+                    <p className="text-xs text-slate-500">
+                      ผ่าน {items.filter((x) => x.passed).length}/{items.length} = {Math.round((items.filter((x) => x.passed).length / items.length) * 100)}%
+                    </p>
+                  )}
+                </div>
+              );
+              break;
+            }
             case 'checkbox':
               input = (
                 <span className="flex items-center gap-2 py-2">
@@ -169,7 +197,7 @@ export function FormFields({ fields, values, setValues, errors, mode }: { fields
               input = <input id={id} name={f.name} type={f.type ?? 'text'} className={inputCls(err)} value={v ?? ''} onChange={(e) => set(f.name, e.target.value)} autoComplete="off" />;
           }
           return (
-            <div key={f.name} className={f.wide || f.type === 'textarea' ? 'sm:col-span-2' : ''}>
+            <div key={f.name} className={f.wide || f.type === 'textarea' || f.type === 'checklist' ? 'sm:col-span-2' : ''}>
               <Field label={f.label} required={f.required} error={err} hint={f.type === 'checkbox' ? undefined : f.hint}>
                 {input}
               </Field>
@@ -211,6 +239,7 @@ function cleanPayload(fields: FieldDef[], values: Row, mode: 'create' | 'edit', 
     let v = values[f.name];
     if (v === undefined) continue;
     if (v === '' && f.type !== 'text' && f.type !== 'textarea') v = null;
+    if (f.type === 'checklist' && Array.isArray(v)) v = (v as { item: string }[]).filter((x) => x.item && x.item.trim());
     if (mode === 'edit' && original && JSON.stringify(original[f.name] ?? null) === JSON.stringify(v ?? null)) continue;
     out[f.name] = v;
   }

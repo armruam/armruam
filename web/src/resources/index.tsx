@@ -73,6 +73,27 @@ export const clientsConfig: ResourceConfig = {
   ],
 };
 
+export const branchesConfig: ResourceConfig = {
+  title: 'สาขา',
+  endpoint: '/branches',
+  perms: { read: ['branches:read', 'sites:read'], write: 'branches:write', delete: 'branches:write' },
+  createLabel: 'เพิ่มสาขา',
+  columns: [
+    { key: 'code', label: 'รหัส' },
+    { key: 'name', label: 'ชื่อสาขา' },
+    { key: 'phone', label: 'โทรศัพท์' },
+    { key: 'address', label: 'ที่อยู่' },
+    { key: 'is_active', label: 'ใช้งาน' },
+  ],
+  form: [
+    { name: 'code', label: 'รหัสสาขา', required: true },
+    { name: 'name', label: 'ชื่อสาขา', required: true },
+    { name: 'phone', label: 'โทรศัพท์', type: 'tel' },
+    { name: 'is_active', label: 'ใช้งาน', type: 'checkbox', defaultValue: true },
+    { name: 'address', label: 'ที่อยู่', type: 'textarea' },
+  ],
+};
+
 export const contactsConfig: ResourceConfig = {
   title: 'ผู้ติดต่อลูกค้า',
   endpoint: '/client-contacts',
@@ -855,6 +876,14 @@ export const inspectionsConfig: ResourceConfig = {
   form: [
     { name: 'site_id', label: 'หน่วยงาน', type: 'remote', remote: R.sites, required: true, createOnly: true },
     { name: 'inspection_type', label: 'ประเภทการตรวจ', type: 'select', options: opts('inspection_type'), required: true, createOnly: true },
+    { name: 'checklist', label: 'Checklist การตรวจ', type: 'checklist', defaultValue: () => [
+      { item: 'แต่งกายถูกระเบียบ/ครบชุด', passed: true },
+      { item: 'บัตรประจำตัวและใบอนุญาตพร้อม', passed: true },
+      { item: 'สมุดบันทึกเหตุการณ์ครบถ้วน', passed: true },
+      { item: 'ตรวจจุดครบตามรอบ', passed: true },
+      { item: 'อุปกรณ์สื่อสารพร้อมใช้งาน', passed: true },
+      { item: 'ความรู้แผนฉุกเฉินของหน่วยงาน', passed: true },
+    ] },
     { name: 'score', label: 'คะแนน (0-100) – เว้นว่างให้คำนวณจาก Checklist', type: 'number', min: 0, max: 100 },
     { name: 'findings', label: 'ข้อค้นพบ', type: 'textarea' },
   ],
