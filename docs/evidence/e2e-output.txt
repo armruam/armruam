@@ -1,0 +1,90 @@
+PASS  login: wrong password shows Thai error — อีเมลหรือรหัสผ่านไม่ถูกต้อง
+PASS  unauthenticated route redirects to login
+PASS  dashboard renders KPI from DB — รายได้รายเดือน (ก่อน VAT) 0 ตามงวดบริการของใบแจ้งหนี้ที่ออกแล้ว หักใบลดหนี้
+PASS  admin sees full menu — 52 links
+PASS  route / — Executive Dashboard
+PASS  route /me — งานของฉัน
+PASS  route /notifications — การแจ้งเตือน
+PASS  route /branches — สาขา
+PASS  route /clients — ลูกค้า
+PASS  route /client-contacts — ผู้ติดต่อลูกค้า
+PASS  route /sites — หน่วยงาน/โครงการ
+PASS  route /posts — จุดปฏิบัติงาน
+PASS  route /post-requirements — อัตรากำลังต่อจุด/ผลัด
+PASS  route /contracts — สัญญาบริการ
+PASS  route /employees — พนักงาน
+PASS  route /employee-documents — เอกสารพนักงาน
+PASS  route /employee-training — ประวัติอบรม
+PASS  route /hr/expiring — เอกสาร/ใบอนุญาตใกล้หมดอายุ
+PASS  route /schedules — ตารางเวร
+PASS  route /schedules/planner — วางแผนกำลังพล
+PASS  route /shift-swaps — คำขอสลับเวร
+PASS  route /leave-requests — ใบลา
+PASS  route /overtime — OT
+PASS  route /attendance — การลงเวลา
+PASS  route /attendance-corrections — คำขอแก้ไขเวลา
+PASS  route /attendance-periods — งวดเวลาทำงาน (ปิดงวด)
+PASS  route /shifts — ผลัดการทำงาน
+PASS  route /advances — เงินเบิกรายวัน
+PASS  route /payroll — Payroll
+PASS  route /me/payslips — สลิปเงินเดือนของฉัน
+PASS  route /incidents — Incident Report
+PASS  route /daily-reports — รายงานประจำวัน
+PASS  route /handovers — ส่งมอบเวร
+PASS  route /site-logs — บันทึกหน่วยงาน (Visitor/Vehicle/Key/Parcel ...)
+PASS  route /patrol/scan — สแกนจุดตรวจ (Guard Patrol)
+PASS  route /patrol-routes — เส้นทางตรวจจุด
+PASS  route /patrol-points — จุดตรวจ (QR)
+PASS  route /patrol-logs — ประวัติการตรวจจุด
+PASS  route /inspections — ตรวจคุณภาพหน่วยงาน
+PASS  route /corrective-actions — Corrective Action
+PASS  route /equipment — อุปกรณ์และเครื่องแบบ
+PASS  route /equipment-assignments — ประวัติเบิก-คืนอุปกรณ์
+PASS  route /crm — Sales Pipeline
+PASS  route /site-surveys — สำรวจหน้างาน (Site Survey)
+PASS  route /quotations — ใบเสนอราคาและการคำนวณต้นทุน
+PASS  route /invoices — เอกสารวางบิล / Invoice / ใบกำกับภาษี
+PASS  route /payments — รายการรับชำระ
+PASS  route /ar-aging — ลูกหนี้ค้างชำระ (AR Aging)
+PASS  route /ai — AI Central Command
+PASS  route /ai-events — เหตุการณ์จากระบบ AI
+PASS  route /ai-devices — อุปกรณ์ AI Security
+PASS  route /ai-vendors — ผู้ให้บริการ AI (Integration Adapter)
+PASS  route /admin/users — ผู้ใช้งานระบบ
+PASS  route /admin/permissions — Permission Matrix
+PASS  route /admin/audit — Audit Log
+PASS  route /admin/settings — ค่าตั้งระบบ
+PASS  form validation (required fields, Thai message) — กรุณากรอกข้อมูลที่จำเป็นให้ครบ
+PASS  server-side validation surfaces field error — ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบ
+PASS  create client via UI saves to DB
+PASS  search finds created record
+PASS  inspection checklist saved and score computed (4/6 = 66.67)
+PASS  payroll run detail renders — Payroll PR-202611-000001
+PASS  guard lands on self-service page — http://localhost:3000/me
+PASS  mobile: no horizontal overflow on /me
+PASS  guard menu hides admin/payroll/billing — /me /notifications /schedules /shift-swaps /leave-requests /attendance /attendance-corrections /advances /me/payslips /incidents /daily-reports /handovers /site-logs /patrol/scan /patrol-routes /patrol-points /patrol-logs /me /notifications /schedules /shift-swaps /leave-requests /attendance /attendance-corrections /advances /me/payslips /incidents /daily-reports /handovers /site-logs /patrol/scan /patrol-routes /patrol-points /patrol-logs
+PASS  guard visiting admin URL sees Forbidden state
+PASS  incidents list renders as mobile cards
+PASS  guard mobile route /me — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /notifications — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /schedules — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /shift-swaps — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /leave-requests — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /attendance — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /attendance-corrections — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /advances — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /me/payslips — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /incidents — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /daily-reports — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /handovers — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /site-logs — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /patrol/scan — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /patrol-routes — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /patrol-points — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  guard mobile route /patrol-logs — {"broken":false,"error":false,"forbidden":false,"overflow":false}
+PASS  mobile: no horizontal overflow on /incidents
+PASS  no JS errors for guard session
+PASS  executive dashboard on tablet
+PASS  client viewer sees only own sites (2) — 2 rows
+
+E2E: 88/88 passed

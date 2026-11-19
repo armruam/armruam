@@ -144,6 +144,19 @@ export const employeesDef = defineResource({
   softDelete: true,
   stamp: { created: 'created_by', updated: 'updated_by' },
   beforeWrite: encryptPii,
+  afterWrite: async (ctx, row, existing) => {
+    // Security: resigned / blacklisted staff lose system access immediately
+    if (existing && row.status !== existing.status && ['resigned', 'blacklisted'].includes(String(row.status))) {
+      const { rows } = await ctx.db.query<{ id: string }>(
+        `UPDATE users SET is_active = false WHERE employee_id = $1 AND is_active RETURNING id`,
+        [row.id],
+      );
+      for (const u of rows) {
+        await ctx.db.query(`UPDATE sessions SET revoked_at = now() WHERE user_id = $1 AND revoked_at IS NULL`, [u.id]);
+        await writeAudit(ctx.db, ctx.req, { action: 'auto_deactivate', entityType: 'users', entityId: u.id, newValues: { reason: `employee ${row.status}` } });
+      }
+    }
+  },
   transformOut: (row) => ({
     ...row,
     national_id_masked: row.national_id_last4 ? `•••••••••${row.national_id_last4}` : null,

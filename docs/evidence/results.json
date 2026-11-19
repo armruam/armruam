@@ -1,0 +1,448 @@
+{
+  "at": "2026-11-19T02:49:37.680Z",
+  "base": "http://localhost:3000",
+  "total": 88,
+  "failed": 0,
+  "results": [
+    {
+      "name": "login: wrong password shows Thai error",
+      "ok": true,
+      "detail": "อีเมลหรือรหัสผ่านไม่ถูกต้อง"
+    },
+    {
+      "name": "unauthenticated route redirects to login",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "dashboard renders KPI from DB",
+      "ok": true,
+      "detail": "รายได้รายเดือน (ก่อน VAT) 0 ตามงวดบริการของใบแจ้งหนี้ที่ออกแล้ว หักใบลดหนี้"
+    },
+    {
+      "name": "admin sees full menu",
+      "ok": true,
+      "detail": "52 links"
+    },
+    {
+      "name": "route /",
+      "ok": true,
+      "detail": "Executive Dashboard"
+    },
+    {
+      "name": "route /me",
+      "ok": true,
+      "detail": "งานของฉัน"
+    },
+    {
+      "name": "route /notifications",
+      "ok": true,
+      "detail": "การแจ้งเตือน"
+    },
+    {
+      "name": "route /branches",
+      "ok": true,
+      "detail": "สาขา"
+    },
+    {
+      "name": "route /clients",
+      "ok": true,
+      "detail": "ลูกค้า"
+    },
+    {
+      "name": "route /client-contacts",
+      "ok": true,
+      "detail": "ผู้ติดต่อลูกค้า"
+    },
+    {
+      "name": "route /sites",
+      "ok": true,
+      "detail": "หน่วยงาน/โครงการ"
+    },
+    {
+      "name": "route /posts",
+      "ok": true,
+      "detail": "จุดปฏิบัติงาน"
+    },
+    {
+      "name": "route /post-requirements",
+      "ok": true,
+      "detail": "อัตรากำลังต่อจุด/ผลัด"
+    },
+    {
+      "name": "route /contracts",
+      "ok": true,
+      "detail": "สัญญาบริการ"
+    },
+    {
+      "name": "route /employees",
+      "ok": true,
+      "detail": "พนักงาน"
+    },
+    {
+      "name": "route /employee-documents",
+      "ok": true,
+      "detail": "เอกสารพนักงาน"
+    },
+    {
+      "name": "route /employee-training",
+      "ok": true,
+      "detail": "ประวัติอบรม"
+    },
+    {
+      "name": "route /hr/expiring",
+      "ok": true,
+      "detail": "เอกสาร/ใบอนุญาตใกล้หมดอายุ"
+    },
+    {
+      "name": "route /schedules",
+      "ok": true,
+      "detail": "ตารางเวร"
+    },
+    {
+      "name": "route /schedules/planner",
+      "ok": true,
+      "detail": "วางแผนกำลังพล"
+    },
+    {
+      "name": "route /shift-swaps",
+      "ok": true,
+      "detail": "คำขอสลับเวร"
+    },
+    {
+      "name": "route /leave-requests",
+      "ok": true,
+      "detail": "ใบลา"
+    },
+    {
+      "name": "route /overtime",
+      "ok": true,
+      "detail": "OT"
+    },
+    {
+      "name": "route /attendance",
+      "ok": true,
+      "detail": "การลงเวลา"
+    },
+    {
+      "name": "route /attendance-corrections",
+      "ok": true,
+      "detail": "คำขอแก้ไขเวลา"
+    },
+    {
+      "name": "route /attendance-periods",
+      "ok": true,
+      "detail": "งวดเวลาทำงาน (ปิดงวด)"
+    },
+    {
+      "name": "route /shifts",
+      "ok": true,
+      "detail": "ผลัดการทำงาน"
+    },
+    {
+      "name": "route /advances",
+      "ok": true,
+      "detail": "เงินเบิกรายวัน"
+    },
+    {
+      "name": "route /payroll",
+      "ok": true,
+      "detail": "Payroll"
+    },
+    {
+      "name": "route /me/payslips",
+      "ok": true,
+      "detail": "สลิปเงินเดือนของฉัน"
+    },
+    {
+      "name": "route /incidents",
+      "ok": true,
+      "detail": "Incident Report"
+    },
+    {
+      "name": "route /daily-reports",
+      "ok": true,
+      "detail": "รายงานประจำวัน"
+    },
+    {
+      "name": "route /handovers",
+      "ok": true,
+      "detail": "ส่งมอบเวร"
+    },
+    {
+      "name": "route /site-logs",
+      "ok": true,
+      "detail": "บันทึกหน่วยงาน (Visitor/Vehicle/Key/Parcel ...)"
+    },
+    {
+      "name": "route /patrol/scan",
+      "ok": true,
+      "detail": "สแกนจุดตรวจ (Guard Patrol)"
+    },
+    {
+      "name": "route /patrol-routes",
+      "ok": true,
+      "detail": "เส้นทางตรวจจุด"
+    },
+    {
+      "name": "route /patrol-points",
+      "ok": true,
+      "detail": "จุดตรวจ (QR)"
+    },
+    {
+      "name": "route /patrol-logs",
+      "ok": true,
+      "detail": "ประวัติการตรวจจุด"
+    },
+    {
+      "name": "route /inspections",
+      "ok": true,
+      "detail": "ตรวจคุณภาพหน่วยงาน"
+    },
+    {
+      "name": "route /corrective-actions",
+      "ok": true,
+      "detail": "Corrective Action"
+    },
+    {
+      "name": "route /equipment",
+      "ok": true,
+      "detail": "อุปกรณ์และเครื่องแบบ"
+    },
+    {
+      "name": "route /equipment-assignments",
+      "ok": true,
+      "detail": "ประวัติเบิก-คืนอุปกรณ์"
+    },
+    {
+      "name": "route /crm",
+      "ok": true,
+      "detail": "Sales Pipeline"
+    },
+    {
+      "name": "route /site-surveys",
+      "ok": true,
+      "detail": "สำรวจหน้างาน (Site Survey)"
+    },
+    {
+      "name": "route /quotations",
+      "ok": true,
+      "detail": "ใบเสนอราคาและการคำนวณต้นทุน"
+    },
+    {
+      "name": "route /invoices",
+      "ok": true,
+      "detail": "เอกสารวางบิล / Invoice / ใบกำกับภาษี"
+    },
+    {
+      "name": "route /payments",
+      "ok": true,
+      "detail": "รายการรับชำระ"
+    },
+    {
+      "name": "route /ar-aging",
+      "ok": true,
+      "detail": "ลูกหนี้ค้างชำระ (AR Aging)"
+    },
+    {
+      "name": "route /ai",
+      "ok": true,
+      "detail": "AI Central Command"
+    },
+    {
+      "name": "route /ai-events",
+      "ok": true,
+      "detail": "เหตุการณ์จากระบบ AI"
+    },
+    {
+      "name": "route /ai-devices",
+      "ok": true,
+      "detail": "อุปกรณ์ AI Security"
+    },
+    {
+      "name": "route /ai-vendors",
+      "ok": true,
+      "detail": "ผู้ให้บริการ AI (Integration Adapter)"
+    },
+    {
+      "name": "route /admin/users",
+      "ok": true,
+      "detail": "ผู้ใช้งานระบบ"
+    },
+    {
+      "name": "route /admin/permissions",
+      "ok": true,
+      "detail": "Permission Matrix"
+    },
+    {
+      "name": "route /admin/audit",
+      "ok": true,
+      "detail": "Audit Log"
+    },
+    {
+      "name": "route /admin/settings",
+      "ok": true,
+      "detail": "ค่าตั้งระบบ"
+    },
+    {
+      "name": "form validation (required fields, Thai message)",
+      "ok": true,
+      "detail": "กรุณากรอกข้อมูลที่จำเป็นให้ครบ"
+    },
+    {
+      "name": "server-side validation surfaces field error",
+      "ok": true,
+      "detail": "ข้อมูลไม่ถูกต้อง กรุณาตรวจสอบ"
+    },
+    {
+      "name": "create client via UI saves to DB",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "search finds created record",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "inspection checklist saved and score computed (4/6 = 66.67)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "payroll run detail renders",
+      "ok": true,
+      "detail": "Payroll PR-202611-000001"
+    },
+    {
+      "name": "guard lands on self-service page",
+      "ok": true,
+      "detail": "http://localhost:3000/me"
+    },
+    {
+      "name": "mobile: no horizontal overflow on /me",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guard menu hides admin/payroll/billing",
+      "ok": true,
+      "detail": "/me /notifications /schedules /shift-swaps /leave-requests /attendance /attendance-corrections /advances /me/payslips /incidents /daily-reports /handovers /site-logs /patrol/scan /patrol-routes /patrol-points /patrol-logs /me /notifications /schedules /shift-swaps /leave-requests /attendance /attendance-corrections /advances /me/payslips /incidents /daily-reports /handovers /site-logs /patrol/scan /patrol-routes /patrol-points /patrol-logs"
+    },
+    {
+      "name": "guard visiting admin URL sees Forbidden state",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "incidents list renders as mobile cards",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "guard mobile route /me",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /notifications",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /schedules",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /shift-swaps",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /leave-requests",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /attendance",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /attendance-corrections",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /advances",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /me/payslips",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /incidents",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /daily-reports",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /handovers",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /site-logs",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /patrol/scan",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /patrol-routes",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /patrol-points",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "guard mobile route /patrol-logs",
+      "ok": true,
+      "detail": "{\"broken\":false,\"error\":false,\"forbidden\":false,\"overflow\":false}"
+    },
+    {
+      "name": "mobile: no horizontal overflow on /incidents",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no JS errors for guard session",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "executive dashboard on tablet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "client viewer sees only own sites (2)",
+      "ok": true,
+      "detail": "2 rows"
+    }
+  ]
+}

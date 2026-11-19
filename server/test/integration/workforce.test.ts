@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { addDays, as, q, today, type Session } from '../helpers.js';
+import { addDays, as, getApp, login, q, today, type Session } from '../helpers.js';
 
 let sites: Record<string, string>;
 let shifts: Record<string, string>;
@@ -66,6 +66,22 @@ describe('employee CRUD + PII protection', () => {
     const [a] = await q(`SELECT action FROM audit_logs WHERE entity_id = $1 AND action = 'view_sensitive'`, [id]);
     expect(a).toBeTruthy();
   });
+  it('resigning an employee disables the linked login and revokes sessions', async () => {
+    const r = await hr.call('POST', '/api/employees', newEmployee('T-RES1'));
+    const empId = r.body.data.id;
+    const admin = await as('admin');
+    const u = await admin.call('POST', '/api/admin/users', { email: 'resign@demo.rsc.local', full_name: 'Resign Test', role_codes: ['security_guard'], employee_id: empId, password: 'Resign12345' });
+    expect(u.status).toBe(201);
+    await q(`UPDATE users SET must_change_password = false WHERE email = 'resign@demo.rsc.local'`);
+    const { app } = await getApp();
+    const s = await login(app, 'resign@demo.rsc.local', 'Resign12345');
+    expect((await s.call('GET', '/api/auth/me')).status).toBe(200);
+    expect((await hr.call('PATCH', `/api/employees/${empId}`, { status: 'resigned', status_reason: 'ลาออก' })).status).toBe(200);
+    expect((await s.call('GET', '/api/auth/me')).status).toBe(401);
+    const [usr] = await q(`SELECT is_active FROM users WHERE email = 'resign@demo.rsc.local'`);
+    expect(usr.is_active).toBe(false);
+  });
+
   it('soft delete requires reason', async () => {
     expect((await hr.call('DELETE', `/api/employees/${id}`, {})).status).toBe(400);
     expect((await hr.call('DELETE', `/api/employees/${id}`, { reason: 'ทดสอบลบ' })).status).toBe(204);
