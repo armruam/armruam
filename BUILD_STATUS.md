@@ -56,7 +56,7 @@ _Last updated: 2026-11-29 (Asia/Bangkok) — `main` (base) + working branch `cla
 |---|---|
 | `npm run typecheck` | ✅ |
 | `npm run lint` | ✅ 0 problems |
-| `npm test` (Vitest, real PostgreSQL) | ✅ **127/127** (11 files: unit 23, integration 104) — 2026-11-29 |
+| `npm test` (Vitest, real PostgreSQL) | ✅ **130/130** (12 files: unit 23, integration 107) — 2026-11-29, รวม R-17 `tx-commit.test.ts` |
 | Staging rehearsal (`deploy-staging.sh`, Docker + Caddy HTTPS) | ✅ SUCCESS (STAGING_RUNBOOK §8) |
 | `npm run build` | ✅ |
 | `npm audit` | ✅ 0 vulnerabilities |

@@ -9,7 +9,7 @@
 | Typecheck (server + web) | `npm run typecheck` | ✅ 0 errors |
 | Lint | `npm run lint` | ✅ 0 errors, 0 warnings |
 | Unit tests | `npx vitest run server/test/unit` | ✅ 23/23 |
-| Integration tests (real PostgreSQL, fresh DB) | `npm test` | ✅ 104/104 (รวมทั้งหมด **127/127**, 11 files) — รอบล่าสุด 2026-11-29 |
+| Integration tests (real PostgreSQL, fresh DB) | `npm test` | ✅ 107/107 (รวมทั้งหมด **130/130**, 12 files) — รอบล่าสุด 2026-11-29 (หลังแก้ R-17) |
 | Migration on brand-new DB | global test setup + `migrate:prod` on empty DB | ✅ 8/8 applied; re-run = no-op; tampered migration detected |
 | Production build | `npm run build` | ✅ server tsc + vite (JS 448 kB / gzip 126 kB) |
 | Clean install | `npm ci && npm run typecheck && npm run lint && npm run build` in a fresh copy | ✅ |

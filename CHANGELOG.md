@@ -9,6 +9,7 @@
 - **C3** statutory minimum wage enforced on employee save and as a payroll review gate
 - **C4** SSO contribution base OT inclusion made configurable (`sso_include_ot`) pending legal confirmation
 - R-16 staging compose: Caddy failed with empty ACME email
+- **R-17 (High)**: 9 endpoints sent their 201 response before the transaction committed (stale read-after-write; a failed COMMIT was reported as success) — responses are now sent after COMMIT; static guard test prevents regressions
 
 ### Added (deployment & verification tooling — no new product features)
 - `preflight` CLI (config, DB version/TLS/role/extensions, migration checksums, demo data, PII key, storage, SMTP) — never prints secrets

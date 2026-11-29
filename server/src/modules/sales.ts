@@ -401,7 +401,8 @@ export async function salesRoutes(app: FastifyInstance) {
         [id, rows[0].id],
       );
       await writeAudit(db, req, { action: 'create_version', entityType: 'quotations', entityId: rows[0].id, newValues: { from: q.quotation_no, to: rows[0].quotation_no }, reason });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 }

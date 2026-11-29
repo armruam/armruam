@@ -258,7 +258,8 @@ export async function aiRoutes(app: FastifyInstance) {
         [id, rows[0].id, auth.userId],
       );
       await writeAudit(db, req, { action: 'create_incident', entityType: 'ai-events', entityId: id, newValues: { incident_id: rows[0].id, incident_no: rows[0].incident_no } });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 

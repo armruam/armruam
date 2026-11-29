@@ -555,7 +555,8 @@ export async function payrollRoutes(app: FastifyInstance) {
       );
       await db.query(`UPDATE overtime SET payroll_run_id = NULL WHERE payroll_run_id = $1`, [id]);
       await auditRun(db, req, 'reverse', run, { status: 'reversed', reversal_run_id: revId, released_advances: released.map((r) => r.advance_no) }, reason);
-      return reply.status(201).send({ data: { reversed_run_id: id, reversal_run: rev[0], released_advances: released.length } });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: { reversed_run_id: id, reversal_run: rev[0], released_advances: released.length } };
     });
   });
 
@@ -581,7 +582,8 @@ export async function payrollRoutes(app: FastifyInstance) {
       );
       await db.query(`UPDATE payroll_runs SET calculated_at = NULL WHERE id = $1`, [id]);
       await writeAudit(db, req, { action: 'create', entityType: 'payroll-adjustments', entityId: rows[0].id, newValues: rows[0], reason: body.reason });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 

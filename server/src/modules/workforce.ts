@@ -316,7 +316,8 @@ export async function workforceRoutes(app: FastifyInstance) {
         newValues: { status: body.mark_as, replacement_schedule_id: rows[0].id },
         reason: body.reason,
       });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 

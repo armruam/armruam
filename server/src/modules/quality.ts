@@ -227,7 +227,8 @@ export async function qualityRoutes(app: FastifyInstance) {
       );
       await db.query(`UPDATE equipment SET status = 'assigned', site_id = coalesce($2, site_id) WHERE id = $1`, [id, body.site_id ?? null]);
       await writeAudit(db, req, { action: 'assign', entityType: 'equipment', entityId: id, oldValues: { status: eq.status }, newValues: rows[0] });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 
