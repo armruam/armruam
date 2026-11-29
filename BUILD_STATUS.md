@@ -1,11 +1,11 @@
 # BUILD STATUS
 
-_Last updated: 2026-11-19 (Asia/Bangkok) — branch `claude/rsc-security-system-continuation-owcohv`_
+_Last updated: 2026-11-29 (Asia/Bangkok) — `main` (base) + working branch `claude/rsc-security-system-continuation-owcohv` (PR → main)_
 
 ## Phase ปัจจุบัน
 
-**Phase 10 — Security Hardening, Testing และ Deployment Readiness: เสร็จในขอบเขตที่ทำได้ใน environment นี้**
-ระดับความพร้อม: **Pilot-ready** (ยังไม่ Deploy production — ต้องมี Credential และทำ GO_LIVE_CHECKLIST)
+**Staging preparation (v0.1.1)** — ซ้อม deploy ครบแล้ว, รอ Credential จากทีม IT
+ระดับความพร้อม: **Pilot-ready** — ห้ามเพิ่มฟีเจอร์ใหม่จนกว่า Pilot ผ่าน (คำสั่งผู้ใช้ 2026-11-29)
 
 ## Phase summary
 
@@ -22,6 +22,7 @@ _Last updated: 2026-11-19 (Asia/Bangkok) — branch `claude/rsc-security-system-
 | 8 | Executive KPI Dashboard | ✅ | `platform.test.ts`, E2E |
 | 9 | AI Security Integration Layer | ✅ (adapters + webhook; no real vendor) | `platform.test.ts` |
 | 10 | Hardening, Testing, Deployment readiness, Docs | ✅ (QA audit R-01…R-14 fixed) | AUDIT_REPORT, REPAIR_REPORT, TEST_REPORT |
+| 11 | Staging prep + Legal/Payroll review (v0.1.1) | ✅ R-15 (Critical) + C1–C4 fixed, preflight, deploy script rehearsed, CI, runbook | STAGING_RUNBOOK, LEGAL_COMPLIANCE_CHECKLIST, PAYROLL_VERIFICATION |
 
 ## งานที่เสร็จ (ตรวจด้วยหลักฐาน)
 
@@ -39,23 +40,24 @@ _Last updated: 2026-11-19 (Asia/Bangkok) — branch `claude/rsc-security-system-
 
 | # | Item | Blocker | คำสั่ง/ขั้นตอนแก้ |
 |---|---|---|---|
-| B1 | Push branch + เปิด Draft PR | `git push` → **403** "Claude doesn't have GitHub access to armruam/armruam" | ติดตั้ง Claude GitHub App ที่ https://github.com/apps/claude/installations/select_target (เลือก repo `armruam/armruam`) หรือ reconnect GitHub ที่ claude.ai → แล้วรัน `git push -u origin claude/rsc-security-system-continuation-owcohv` |
-| B2 | Production deploy | ต้องใช้ Credential (DEPLOYMENT.md §3) และบัญชี hosting | ทำตาม DEPLOYMENT.md §4–§5 |
-| B3 | ยืนยันอัตรากฎหมาย (ปกส./ค่าแรง/ภาษี) | ต้องการการตัดสินใจของ HR/บัญชี | ค่าตั้งระบบ → อัตราและสูตร |
+| B1 | ~~Push~~ ✅ แก้แล้ว 2026-11-29 — `main` สร้างจาก commit `f4a4cab`; งานต่อจากนี้ผ่าน PR | — | ตั้ง `main` เป็น default branch ใน GitHub Settings → Branches (ต้องทำโดยเจ้าของ repo) |
+| B2 | Staging deploy | รอทีม IT: Managed PostgreSQL, VM + โดเมน, SMTP key ใน Secret Manager, อีเมล Super Admin | STAGING_RUNBOOK.md §1–§5 (`scripts/deploy-staging.sh`) |
+| B3 | ยืนยันกฎหมาย/อัตรา (L1–L13 โดยเฉพาะ L3 ฐาน ปกส. รวม OT หรือไม่) | ต้องการการตัดสินใจของ HR/บัญชี/กฎหมาย | LEGAL_COMPLIANCE_CHECKLIST.md ลงนาม |
 | B4 | SMTP จริง, AI vendor จริง, อุปกรณ์มือถือจริง | ต้องมีบัญชี/อุปกรณ์ | KNOWN_LIMITATIONS L-05, L-09, L-14 |
 
 ## Error ล่าสุด
 
 - ไม่มี error ค้างใน typecheck/lint/test/build/E2E
-- Delivery error: `git push` 403 (B1)
+- ไม่มี (push สำเร็จแล้ว)
 
-## Test ล่าสุด (2026-11-19, final run)
+## Test ล่าสุด (2026-11-29)
 
 | Check | Result |
 |---|---|
 | `npm run typecheck` | ✅ |
 | `npm run lint` | ✅ 0 problems |
-| `npm test` (Vitest, real PostgreSQL) | ✅ **117/117** (10 files: unit 21, integration 96) |
+| `npm test` (Vitest, real PostgreSQL) | ✅ **127/127** (11 files: unit 23, integration 104) — 2026-11-29 |
+| Staging rehearsal (`deploy-staging.sh`, Docker + Caddy HTTPS) | ✅ SUCCESS (STAGING_RUNBOOK §8) |
 | `npm run build` | ✅ |
 | `npm audit` | ✅ 0 vulnerabilities |
 | E2E Playwright | ✅ **88/88** |
@@ -66,7 +68,7 @@ _Last updated: 2026-11-19 (Asia/Bangkok) — branch `claude/rsc-security-system-
 
 ## Migration ล่าสุด
 
-`0008_reference_data.sql` (รวม 8: 0001_foundation, 0002_organization_hr, 0003_workforce, 0004_payroll, 0005_operations, 0006_commercial, 0007_ai_security, 0008_reference_data) — ยังไม่เคย apply บน production; migration ถัดไปต้องเป็นไฟล์ใหม่ `0009_*.sql` (ไฟล์ที่ apply แล้วห้ามแก้ — runner ตรวจ checksum)
+`0009_compliance_settings.sql` (รวม 9) — ยังไม่เคย apply บน staging/production; migration ถัดไปต้องเป็นไฟล์ใหม่ `0010_*.sql` (ไฟล์ที่ apply แล้วห้ามแก้ — runner ตรวจ checksum)
 
 ## คำสั่งถัดไปที่ต้องทำ (สำหรับ Agent/ทีมที่รับช่วง)
 
@@ -77,8 +79,7 @@ cp .env.example .env && $EDITOR .env          # dev: NODE_ENV=development, APP_B
 npm ci && set -a && . ./.env && set +a
 # 1) ยืนยันสถานะ
 npm run typecheck && npm run lint && npm test && npm run build
-# 2) แก้ B1 แล้ว push + เปิด Draft PR
-git push -u origin claude/rsc-security-system-continuation-owcohv
-# 3) Pilot: ทำ GO_LIVE_CHECKLIST.md, deploy ตาม DEPLOYMENT.md, Pilot 1 หน่วยงาน 30 วัน
-# 4) Version ถัดไป: HANDOVER.md §16 (เริ่มที่ template PDF ใบกำกับภาษี + ปฏิทินวันหยุด/OT วันหยุด)
+# 2) เมื่อ IT ส่งมอบ Credential (ใน Secret Manager): STAGING_RUNBOOK.md §2–§5 → ./scripts/deploy-staging.sh
+# 3) LEGAL_COMPLIANCE_CHECKLIST.md ลงนาม → PAYROLL_VERIFICATION.md parallel run → GO_LIVE_CHECKLIST.md → Pilot 1 หน่วยงาน 30 วัน
+# 4) ห้ามเพิ่มฟีเจอร์ใหม่จนกว่า Pilot ผ่าน (backlog: HANDOVER.md §16)
 ```

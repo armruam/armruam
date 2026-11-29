@@ -23,6 +23,8 @@ const RATE_KEYS = [
   'pit_personal_allowance',
   'pit_expense_rate',
   'pit_expense_cap',
+  'sso_include_ot',
+  'min_daily_wage',
 ] as const;
 
 const ITEM_COLS = [
@@ -445,12 +447,18 @@ export async function payrollRoutes(app: FastifyInstance) {
 
   const assertCalculated = async (db: pg.PoolClient, run: Row) => {
     if (!run.calculated_at) throw unprocessable('ต้องคำนวณ Payroll ใหม่ก่อน (มีการเปลี่ยนแปลงเงินเบิก/Adjustment)');
-    const { rows } = await db.query<{ n: number; neg: number }>(
-      `SELECT count(*)::int n, count(*) FILTER (WHERE net_pay < 0)::int neg FROM payroll_items WHERE payroll_run_id = $1 AND NOT is_void`,
+    const { rows } = await db.query<{ n: number; neg: number; below_min: number }>(
+      `SELECT count(*)::int n, count(*) FILTER (WHERE net_pay < 0)::int neg,
+              count(*) FILTER (WHERE (calc_detail->>'below_min_wage')::boolean)::int below_min
+         FROM payroll_items WHERE payroll_run_id = $1 AND NOT is_void`,
       [run.id],
     );
     if (rows[0].n === 0) throw unprocessable('รอบเงินเดือนไม่มีรายการพนักงาน');
     if (rows[0].neg > 0 && run.run_type !== 'reversal') throw unprocessable(`มีพนักงานยอดสุทธิติดลบ ${rows[0].neg} คน ต้องแก้ไขก่อน`);
+    // Legal gate: never approve wages below the statutory minimum
+    if (rows[0].below_min > 0 && run.run_type === 'regular') {
+      throw unprocessable(`มีพนักงานค่าจ้างต่ำกว่าค่าจ้างขั้นต่ำ ${rows[0].below_min} คน ต้องแก้ไขอัตราค่าจ้างแล้วคำนวณใหม่`);
+    }
   };
   const segregate = (field: string, msg: string) => async (_db: pg.PoolClient, run: Row, auth: AuthContext) => {
     if (run[field] === auth.userId && !isSuperAdmin(auth)) throw unprocessable(msg);

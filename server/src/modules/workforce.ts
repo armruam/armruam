@@ -42,8 +42,37 @@ export async function checkHourLimits(
   db: pg.PoolClient,
   p: { employeeId: string; workDate: string; start: Date; end: Date; excludeId?: string | null; override?: boolean },
 ) {
-  const rates = await getRates(db, ['max_hours_per_day', 'max_hours_per_week'] as const, p.workDate);
+  const rates = await getRates(db, ['max_hours_per_day', 'max_hours_per_week', 'max_consecutive_work_days', 'license_check_mode'] as const, p.workDate);
   const hours = (p.end.getTime() - p.start.getTime()) / 3_600_000;
+
+  // C1 — guard licence (Security Business Act B.E. 2558). Not overridable.
+  if (rates.license_check_mode >= 1) {
+    const { rows: lic } = await db.query<{ license_no: string | null; license_expiry: string | null }>(
+      `SELECT license_no, license_expiry FROM employees WHERE id = $1`,
+      [p.employeeId],
+    );
+    const l = lic[0];
+    if (l?.license_expiry && l.license_expiry < p.workDate) {
+      throw unprocessable(`ใบอนุญาต รปภ. หมดอายุวันที่ ${l.license_expiry} ก่อนวันปฏิบัติงาน ${p.workDate} ไม่สามารถจัดเวรได้`, { code: 'LICENSE_EXPIRED' });
+    }
+    if (rates.license_check_mode >= 2 && (!l?.license_no || !l?.license_expiry)) {
+      throw unprocessable('พนักงานยังไม่มีข้อมูลใบอนุญาต รปภ. (เลขที่และวันหมดอายุ) ไม่สามารถจัดเวรได้', { code: 'LICENSE_MISSING' });
+    }
+  }
+
+  // C2 — weekly rest day (LPA s.28): consecutive working days including this date
+  const maxRun = Math.max(1, Math.round(rates.max_consecutive_work_days));
+  const { rows: dayRows } = await db.query<{ d: string }>(
+    `SELECT DISTINCT work_date::text AS d FROM schedules
+      WHERE employee_id = $1 AND status IN ${ACTIVE} AND ($3::uuid IS NULL OR id <> $3)
+        AND work_date BETWEEN $2::date - $4::int AND $2::date + $4::int`,
+    [p.employeeId, p.workDate, p.excludeId ?? null, maxRun + 1],
+  );
+  const worked = new Set(dayRows.map((r) => r.d));
+  let run = 1;
+  for (let i = 1; worked.has(addDays(p.workDate, -i)); i++) run++;
+  for (let i = 1; worked.has(addDays(p.workDate, i)); i++) run++;
+
   const { rows } = await db.query<{ day_h: string; week_h: string }>(
     `SELECT
        coalesce(sum(extract(epoch FROM (end_at - start_at)) / 3600) FILTER (WHERE work_date = $2::date), 0) AS day_h,
@@ -54,14 +83,19 @@ export async function checkHourLimits(
   );
   const day = Number(rows[0].day_h) + hours;
   const week = Number(rows[0].week_h) + hours;
-  if (p.override) return { day, week, overridden: day > rates.max_hours_per_day || week > rates.max_hours_per_week };
+  if (p.override) return { day, week, run, overridden: day > rates.max_hours_per_day || week > rates.max_hours_per_week || run > maxRun };
   if (day > rates.max_hours_per_day) {
     throw unprocessable(`ชั่วโมงทำงานวันที่ ${p.workDate} รวม ${day} ชม. เกินกำหนด ${rates.max_hours_per_day} ชม.`, { code: 'DAILY_HOURS_EXCEEDED' });
   }
   if (week > rates.max_hours_per_week) {
     throw unprocessable(`ชั่วโมงทำงานในสัปดาห์รวม ${week} ชม. เกินกำหนด ${rates.max_hours_per_week} ชม.`, { code: 'WEEKLY_HOURS_EXCEEDED' });
   }
-  return { day, week, overridden: false };
+  if (run > maxRun) {
+    throw unprocessable(`ทำงานติดต่อกัน ${run} วัน เกิน ${maxRun} วัน ต้องมีวันหยุดประจำสัปดาห์ (หากจำเป็นให้ override พร้อมเหตุผลและจ่ายค่าทำงานในวันหยุด)`, {
+      code: 'CONSECUTIVE_DAYS_EXCEEDED',
+    });
+  }
+  return { day, week, run, overridden: false };
 }
 
 async function assertEmployeeSchedulable(db: pg.PoolClient, employeeId: string) {

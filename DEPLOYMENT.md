@@ -58,6 +58,8 @@ No personal passwords are required; every integration uses a service account / A
 
 ## 4. Release procedure
 
+> Staging: ใช้ **STAGING_RUNBOOK.md** + `scripts/deploy-staging.sh` (ซ้อมแล้ว) — ด้านล่างคือขั้นตอนทั่วไป
+
 ```bash
 # Build image (CI)
 docker build -t registry.example.com/rsc-sms:<version> .

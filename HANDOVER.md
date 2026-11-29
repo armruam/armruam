@@ -113,7 +113,7 @@ Demo data: 3 ลูกค้า, 5 หน่วยงาน, 60 พนักง�
 
 ## 14. Test ที่รันและผลจริง
 
-typecheck ✅ • lint ✅ • unit 21/21 ✅ • integration 96/96 ✅ (รวม 117) • E2E Playwright 88/88 ✅ • smoke 13/13 ✅ • backup→restore ✅ • Docker build/run ✅ • clean `npm ci` build ✅ • `npm audit` 0 ✅ — รายละเอียด **TEST_REPORT.md**, ผลตรวจ QA/Security **AUDIT_REPORT.md**, การแก้ไข **REPAIR_REPORT.md**
+typecheck ✅ • lint ✅ • unit 23/23 ✅ • integration 104/104 ✅ (รวม 127, 2026-11-29) • staging rehearsal ✅ • E2E Playwright 88/88 ✅ • smoke 13/13 ✅ • backup→restore ✅ • Docker build/run ✅ • clean `npm ci` build ✅ • `npm audit` 0 ✅ — รายละเอียด **TEST_REPORT.md**, ผลตรวจ QA/Security **AUDIT_REPORT.md**, การแก้ไข **REPAIR_REPORT.md**
 
 ## 15. Known Limitations
 

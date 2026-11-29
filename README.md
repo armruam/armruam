@@ -33,6 +33,9 @@ Production build: `npm run build && npm start` (server serves the built SPA). Se
 | `npm run seed:demo` | Demo data (needs `ALLOW_DEMO_SEED=true`, never in production) |
 | `scripts/backup.sh`, `scripts/restore.sh` | Backup/restore DB + files (DATA_BACKUP_RESTORE.md) |
 | `scripts/smoke.sh` | Post-deployment smoke test |
+| `npm run preflight` / `preflight:prod` | Pre-deployment environment checks (no secrets printed) |
+| `scripts/deploy-staging.sh` | Staging deploy: preflight → backup → migrate → admin → up → smoke |
+| `npm run payroll-report:prod -- <RUN_NO>` | Payroll reconciliation CSV for parallel run |
 
 ## Demo accounts (demo seed only)
 
@@ -45,6 +48,9 @@ Password for all: `Demo@12345` — `admin`, `executive`, `ops`, `area`, `inspect
 | [HANDOVER.md](HANDOVER.md) | เอกสารส่งมอบ (ภาพรวม, โมดูล, Route, ติดตั้ง, Deploy, Rollback, SOP) |
 | [ADMIN_MANUAL.md](ADMIN_MANUAL.md) / [USER_MANUAL.md](USER_MANUAL.md) | คู่มือผู้ดูแล / ผู้ใช้ |
 | [GO_LIVE_CHECKLIST.md](GO_LIVE_CHECKLIST.md) | Checklist ก่อนเปิดใช้งานจริง |
+| [STAGING_RUNBOOK.md](STAGING_RUNBOOK.md) | ขั้นตอน Deploy Staging + เตรียม Pilot (ซ้อมแล้ว) |
+| [LEGAL_COMPLIANCE_CHECKLIST.md](LEGAL_COMPLIANCE_CHECKLIST.md) | รายการยืนยันกฎหมาย/อัตราที่ HR-บัญชี-กฎหมายต้องลงนาม |
+| [PAYROLL_VERIFICATION.md](PAYROLL_VERIFICATION.md) | ขั้นตอน Payroll parallel run + รายงานกระทบยอด |
 | [SYSTEM_ARCHITECTURE.md](SYSTEM_ARCHITECTURE.md) / [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) | สถาปัตยกรรม / ฐานข้อมูล |
 | [PERMISSION_MATRIX.md](PERMISSION_MATRIX.md) | สิทธิ์ตามบทบาท (สร้างจาก DB) |
 | [DEPLOYMENT.md](DEPLOYMENT.md) | Deploy, credentials, rollback, smoke test |

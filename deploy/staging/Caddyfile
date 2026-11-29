@@ -1,0 +1,24 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$DOMAIN} {
+	encode gzip
+	# check-in photos are sent as base64 JSON (app limit 10 MB)
+	request_body {
+		max_size 12MB
+	}
+	header {
+		-Server
+		# Staging must never be indexed by search engines
+		X-Robots-Tag "noindex, nofollow"
+	}
+	reverse_proxy app:3000 {
+		health_uri /api/health
+		health_interval 30s
+	}
+	log {
+		output stdout
+		format json
+	}
+}

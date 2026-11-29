@@ -9,6 +9,10 @@ export interface PayrollRates {
   pit_personal_allowance: number;
   pit_expense_rate: number;
   pit_expense_cap: number;
+  /** 1 = include OT pay in the SSO contribution base (configurable interpretation, see LEGAL_COMPLIANCE_CHECKLIST) */
+  sso_include_ot: number;
+  /** statutory minimum daily wage effective at period end */
+  min_daily_wage: number;
 }
 
 export interface EmployeePayInput {
@@ -159,7 +163,7 @@ export function calculatePay(input: EmployeePayInput, rates: PayrollRates): PayR
   const gross = round2(r.regular + r.ot + r.position + r.travel + r.diligence + r.other);
 
   // SSO base: wages for normal working time (+ fixed position allowance); excludes OT and reimbursements
-  const ssoBase = Math.max(0, r.regular + r.position - absenceDeduction - lateDeduction);
+  const ssoBase = Math.max(0, r.regular + r.position + (rates.sso_include_ot ? r.ot : 0) - absenceDeduction - lateDeduction);
   const ssoEmp = input.ssoEnrolled && !input.adjustmentOnly ? ssoContribution(ssoBase, rates, f) : 0;
   const tax = input.adjustmentOnly ? 0 : withholdingTax(gross - absenceDeduction - lateDeduction, ssoEmp, rates, f);
 
@@ -172,6 +176,10 @@ export function calculatePay(input: EmployeePayInput, rates: PayrollRates): PayR
   const totalDeduction = round2(d.advance + d.absence + d.late + ssoEmp + tax + d.other);
   const net = round2(gross - totalDeduction);
   if (net < 0) warnings.push('ยอดสุทธิติดลบ ต้องตรวจสอบก่อนอนุมัติ');
+  // Statutory minimum wage: compare the contractual daily rate (monthly / 30) with the minimum daily wage
+  const dailyRate = input.employmentType === 'daily' ? input.dailyWage : input.monthlySalary / 30;
+  const belowMinWage = !input.adjustmentOnly && rates.min_daily_wage > 0 && dailyRate + 0.005 < rates.min_daily_wage;
+  if (belowMinWage) warnings.push(`ค่าจ้างต่อวัน ${round2(dailyRate)} ต่ำกว่าค่าจ้างขั้นต่ำ ${rates.min_daily_wage}`);
 
   return {
     days_worked: daysWorked,
@@ -202,6 +210,9 @@ export function calculatePay(input: EmployeePayInput, rates: PayrollRates): PayR
       requested_ot_hours: round2(otFromRequests.reduce((s, o) => s + o.hours, 0)),
       period_fraction: round2(f),
       sso_base: round2(ssoBase),
+      sso_includes_ot: !!rates.sso_include_ot,
+      daily_rate: round2(dailyRate),
+      below_min_wage: belowMinWage,
       perfect_attendance: perfect,
       warnings,
     },

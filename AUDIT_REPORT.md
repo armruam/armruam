@@ -44,6 +44,12 @@
 | R-10 | Low | ปุ่มออกจากระบบบนมือถือตัดบรรทัด 3 ชั้น | ✅ แก้แล้ว |
 | R-11 | Low | ฟอร์มตรวจคุณภาพกรอก Checklist ไม่ได้ (API รองรับแต่ UI ไม่มี) | ✅ เพิ่ม Checklist editor |
 | R-12 | Low | ไม่มีเมนูจัดการสาขา (API มีแล้ว) | ✅ เพิ่มหน้า |
+| R-15 | **Critical** | หลังอัปเกรด zod 4: PATCH ที่ส่งเพียงบางฟิลด์ทำให้ฟิลด์ที่ไม่ได้ส่งถูก reset เป็นค่า default (เช่น แก้เบอร์โทรพนักงาน → ค่าแรง/เบี้ย = 0, สถานะ = active) — ยังไม่ถูก deploy | ✅ แก้ที่ engine กลาง + regression test |
+| C1 | **High** (กฎหมาย) | จัดเวร รปภ. ที่ใบอนุญาตหมดอายุได้ | ✅ ห้ามจัดเวร (ตั้งค่าได้) |
+| C2 | **High** (กฎหมาย) | จัดเวรติดต่อกัน 7 วันได้ ไม่มีวันหยุดประจำสัปดาห์ | ✅ ต้อง override พร้อมเหตุผล |
+| C3 | **High** (กฎหมาย) | ค่าแรงต่ำกว่าค่าจ้างขั้นต่ำบันทึกได้และจ่ายได้ | ✅ บล็อกตอนบันทึก + Payroll review gate |
+| C4 | Medium (ตีความกฎหมาย) | ฐานประกันสังคมรวม OT หรือไม่ | ✅ ตั้งค่าได้ `sso_include_ot` + ต้องให้ฝ่ายกฎหมายยืนยัน (LEGAL L3) |
+| R-16 | Medium | ไฟล์ deploy staging: Caddy ไม่ start เมื่อ ACME_EMAIL ว่าง (พบตอนซ้อม) | ✅ บังคับระบุ |
 | R-14 | **High** | พนักงานที่ลาออก/Blacklist ยัง login ได้จนกว่า admin จะปิดเอง | ✅ ปิดบัญชีอัตโนมัติ + revoke session |
 | R-13 | Low | Concurrent queries บน transaction client (pg deprecation) ใน Payroll calculate | ✅ แก้เป็น sequential |
 
@@ -55,7 +61,7 @@
 
 ## 4. Test ที่รันหลังแก้ (Regression)
 
-`npm run typecheck` ✅ • `npm run lint` ✅ • `npm test` 117/117 ✅ • `npm run test:e2e` 88/88 ✅ • `scripts/smoke.sh` 13/13 ✅ • `npm audit` 0 ✅ • Docker build/run ✅
+`npm run typecheck` ✅ • `npm run lint` ✅ • `npm test` 127/127 ✅ (2026-11-29) • `npm run test:e2e` 88/88 ✅ • `scripts/smoke.sh` 13/13 ✅ • `npm audit` 0 ✅ • Docker build/run ✅
 
 ## 5. สิ่งที่ยังติดข้อจำกัด
 

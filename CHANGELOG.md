@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.1.1] — 2026-11-29 (Staging-ready, rehearsed; awaiting IT credentials)
+
+### Fixed
+- **R-15 (Critical)**: partial updates (PATCH) reset omitted fields to schema defaults after the zod 4 upgrade (e.g. editing a phone number zeroed wages) — updates now only write fields the client sent
+- **C1** guard licence enforced when scheduling (expired → blocked; mode 2 also requires licence data)
+- **C2** weekly rest day: >6 consecutive working days requires override with reason
+- **C3** statutory minimum wage enforced on employee save and as a payroll review gate
+- **C4** SSO contribution base OT inclusion made configurable (`sso_include_ot`) pending legal confirmation
+- R-16 staging compose: Caddy failed with empty ACME email
+
+### Added (deployment & verification tooling — no new product features)
+- `preflight` CLI (config, DB version/TLS/role/extensions, migration checksums, demo data, PII key, storage, SMTP) — never prints secrets
+- `scripts/deploy-staging.sh` + `deploy/staging/` (Docker Compose, Caddy auto-HTTPS, hardened app container), rehearsed end-to-end
+- `payroll-report` CLI for parallel-run reconciliation (no bank/ID numbers)
+- GitHub Actions CI (typecheck, lint, tests on PostgreSQL 16, build, audit)
+- STAGING_RUNBOOK.md, LEGAL_COMPLIANCE_CHECKLIST.md, PAYROLL_VERIFICATION.md
+
+### Migrations in this release
+`0009_compliance_settings`
+
 ## [0.1.0] — 2026-11-19 (Pilot-ready, not yet deployed)
 
 ### Added
