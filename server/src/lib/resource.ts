@@ -221,7 +221,11 @@ export async function createRow(app: FastifyInstance, def: ResourceDef, req: Fas
 
 export async function updateRow(app: FastifyInstance, def: ResourceDef, req: FastifyRequest, auth: AuthContext, id: string, body: unknown): Promise<Row> {
   const schema = updateSchemaOf(def).extend(optionalReason.shape);
-  const { _reason, ...parsed } = schema.parse(body ?? {}) as Row & { _reason?: string };
+  const raw = (body && typeof body === 'object' ? body : {}) as Row;
+  const { _reason, ...allParsed } = schema.parse(raw) as Row & { _reason?: string };
+  // zod 4 applies `.default()` values even inside `.partial()`; an update must only touch fields the client actually sent,
+  // otherwise omitted fields (status, wages, allowances…) would be silently reset to their defaults.
+  const parsed: Row = Object.fromEntries(Object.entries(allParsed).filter(([k]) => Object.prototype.hasOwnProperty.call(raw, k)));
   return withTx(app.db, async (db) => {
     const existing = await fetchScoped(db, def, auth, id, true);
     if (!existing) throw notFound();

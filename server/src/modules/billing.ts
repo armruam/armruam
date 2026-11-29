@@ -237,7 +237,8 @@ export async function billingRoutes(app: FastifyInstance) {
       ]);
       const row = await fetchScoped(db, invoicesDef, auth, ins.rows[0].id);
       await writeAudit(db, req, { action: 'create', entityType: 'invoices', entityId: ins.rows[0].id, newValues: row });
-      return reply.status(201).send({ data: row });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: row };
     });
   });
 
@@ -334,7 +335,8 @@ export async function billingRoutes(app: FastifyInstance) {
         [no[0].no, id, inv.client_id, body.payment_date, body.amount, body.wht_amount, body.method, body.reference ?? null, auth.userId],
       );
       await writeAudit(db, req, { action: 'record_payment', entityType: 'invoices', entityId: id, newValues: rows[0] });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 

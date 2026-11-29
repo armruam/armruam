@@ -17,6 +17,8 @@ const rates: PayrollRates = {
   pit_personal_allowance: 60000,
   pit_expense_rate: 0.5,
   pit_expense_cap: 100000,
+  sso_include_ot: 0,
+  min_daily_wage: 400,
 };
 const base = {
   employmentType: 'daily' as const,
@@ -85,6 +87,24 @@ describe('payroll calculation', () => {
     const r = calculatePay({ ...base, attendance: [{ workedMinutes: 480, lateMinutes: 0 }], advances: 5000 }, rates);
     expect(r.net_pay).toBeLessThan(0);
     expect((r.calc_detail.warnings as string[]).join()).toContain('ติดลบ');
+  });
+
+  it('SSO base optionally includes OT (configurable interpretation)', () => {
+    const att = Array.from({ length: 26 }, () => ({ workedMinutes: 720, lateMinutes: 0 }));
+    const without = calculatePay({ ...base, attendance: att }, rates);
+    const withOt = calculatePay({ ...base, attendance: att }, { ...rates, sso_include_ot: 1 });
+    expect(without.sso_employee).toBe(520); // 10,400 regular only
+    expect(withOt.sso_employee).toBe(875); // 10,400 + 7,800 OT capped at 17,500
+    expect(withOt.calc_detail.sso_includes_ot).toBe(true);
+  });
+
+  it('flags wages below the statutory minimum', () => {
+    const low = calculatePay({ ...base, dailyWage: 350, attendance: [{ workedMinutes: 480, lateMinutes: 0 }] }, rates);
+    expect(low.calc_detail.below_min_wage).toBe(true);
+    const ok = calculatePay({ ...base, attendance: [{ workedMinutes: 480, lateMinutes: 0 }] }, rates);
+    expect(ok.calc_detail.below_min_wage).toBe(false);
+    const monthlyLow = calculatePay({ ...base, employmentType: 'monthly', monthlySalary: 11000, attendance: [] }, rates);
+    expect(monthlyLow.calc_detail.below_min_wage).toBe(true); // 11,000/30 = 366.67 < 400
   });
 
   it('progressive PIT brackets and SSO rounding', () => {

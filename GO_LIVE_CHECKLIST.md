@@ -4,6 +4,8 @@
 
 ## A. Infrastructure & Security (IT)
 
+- [ ] Staging deploy ตาม **STAGING_RUNBOOK.md** สำเร็จ และ `preflight --strict` ไม่มี FAIL/WARN ที่ยังไม่ยอมรับ
+
 - [ ] Credentials ตาม DEPLOYMENT.md §3 ครบ อยู่ใน secret manager (ไม่มีใน git / chat)
 - [ ] `PII_ENCRYPTION_KEY` สำรอง offline 2 ผู้ถือ
 - [ ] HTTPS + HSTS, `APP_BASE_URL` = โดเมนจริง, `TRUST_PROXY=true`
@@ -16,6 +18,10 @@
 - [ ] Monitoring: แจ้งเตือนเมื่อ `/api/ready` ≠ 200 และ error rate สูง; log เก็บ ≥ 90 วัน
 
 ## B. Configuration (HR / Payroll / Accounting)
+
+- [ ] **LEGAL_COMPLIANCE_CHECKLIST.md ลงนามครบ (L1–L13)** และบันทึกค่าที่ยืนยันในระบบพร้อมเหตุผล
+- [ ] Payroll parallel run ตาม **PAYROLL_VERIFICATION.md** ผ่าน (ส่วนต่างที่อธิบายไม่ได้ = 0)
+- [ ] `license_check_mode` = 2 หลังนำเข้าข้อมูลใบอนุญาตครบ
 
 - [ ] ตรวจค่าใน ค่าตั้งระบบ → อัตราและสูตร: ค่าแรงขั้นต่ำ, ประกันสังคม (อัตรา/ฐาน/เพดานตามปี), OT, ชั่วโมงสูงสุด, ภาษี, VAT, WHT, วงเงินเบิก, ค่า Costing (ASSUMPTIONS A5–A23)
 - [ ] ผลัด (shifts) ตรงกับสัญญาลูกค้า

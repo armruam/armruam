@@ -2,7 +2,9 @@
 
 | ID | Area | Limitation | Impact | Workaround / next step |
 |---|---|---|---|---|
-| L-01 | Delivery | `git push` to `armruam/armruam` returned **403** (Claude GitHub App has no push access in this environment). All work is committed locally on branch `claude/rsc-security-system-continuation-owcohv` | Code not yet on GitHub; no PR created | Install/authorise the Claude GitHub App for the repo (https://github.com/apps/claude/installations/select_target) or reconnect GitHub at claude.ai, then push the branch |
+| L-01 | Delivery | ~~push 403~~ — **resolved 2026-11-29**: branch pushed, `main` created. Owner must set `main` as default branch in GitHub Settings | — | — |
+| L-02a | Legal interpretation | SSO base with/without OT (`sso_include_ot`), allowances as wages, advances vs LPA s.76 — need legal sign-off (LEGAL_COMPLIANCE_CHECKLIST L3, L4, L7) | Under/over contribution risk | Sign checklist before first pilot payroll |
+| L-02b | Minimum wage | One `min_daily_wage` value for all sites (no per-province table) | Sites in provinces with higher minimum need the highest value | Use the highest applicable rate; per-province table in v2 |
 | L-02 | Legal rates | SSO cap 17,500 from 2026, minimum wage 400, PIT method are configurable assumptions (ASSUMPTIONS A8–A10) | Payroll amounts may differ from law/company policy | HR/Accounting must verify in Settings before first real payroll |
 | L-03 | Payroll | No public-holiday calendar (holiday OT 3× must be requested as OT), no leave quota/balance, no extra tax allowances, no statutory forms (สปส.1-10, ภ.ง.ด.1/1ก, 50 ทวิ) or bank-specific transfer formats (generic CSV only) | Manual work for HR/Accounting | Version 2 backlog |
 | L-04 | Documents | Tax invoice / quotation printing uses the browser print of the detail page — not a certified tax-invoice PDF layout; no e-Tax Invoice | Need formal template before sending tax invoices from the system | Add PDF template (company header, branch, tax ID, signatures) |

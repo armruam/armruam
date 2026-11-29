@@ -24,7 +24,11 @@
     "migrate:prod": "node server/dist/db/migrate-cli.js",
     "seed:demo": "tsx server/seed/seed-demo.ts",
     "create-admin": "tsx server/src/cli/create-admin.ts",
-    "create-admin:prod": "node server/dist/cli/create-admin.js"
+    "create-admin:prod": "node server/dist/cli/create-admin.js",
+    "payroll-report": "tsx server/src/cli/payroll-report.ts",
+    "payroll-report:prod": "node server/dist/cli/payroll-report.js",
+    "preflight": "tsx server/src/cli/preflight.ts",
+    "preflight:prod": "node server/dist/cli/preflight.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",
