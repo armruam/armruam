@@ -8,11 +8,11 @@
 | # | รายการ | ข้อกำหนดขั้นต่ำ | ส่งมอบอะไร (ไม่ใช่ secret) | ตรวจด้วย |
 |---|---|---|---|---|
 | 1 | PostgreSQL Managed (staging) | PG 16 (≥14), TLS, private network/allowlist เฉพาะ IP เครื่อง staging, automated backup + PITR, extensions `pgcrypto` `citext` `btree_gist` อนุญาต | host, port, ชื่อ DB, ชื่อ role (**role ไม่ใช่ superuser**, เป็น owner ของ DB) — รหัสผ่านเก็บใน Secret Manager | `preflight` |
-| 2 | Hosting + Domain (staging) | Linux VM 2 vCPU / 2 GB / 30 GB, Docker Engine + Compose v2, เปิด 80/443 เท่านั้น (SSH จำกัด IP), DNS A record เช่น `staging-sms.raumpol.com` → IP เครื่อง | โดเมน, IP, ผู้ดูแลเครื่อง | `dig`, `deploy-staging.sh` |
+| 2 | Hosting + Domain (staging) | Linux VM 2 vCPU / 2 GB / 30 GB, Docker Engine + Compose v2, เปิด 80/443 เท่านั้น (SSH จำกัด IP), DNS A record เช่น `staging-sms.raumpol.com` → IP เครื่อง, เชื่อม DB ผ่าน private network, ออก internet ได้ไปยัง registry และ Let's Encrypt | โดเมน, IP, ผู้ดูแลเครื่อง, อีเมลรับแจ้งเตือนใบรับรอง TLS (`ACME_EMAIL` — สคริปต์บังคับ) | `dig`, `deploy-staging.sh` |
 | 3 | SMTP API key | ผู้ให้บริการส่งเมลแบบ API key / app password, จำกัดผู้ส่ง `no-reply@raumpol.com`, ตั้ง SPF/DKIM | ชื่อ host:port ของ SMTP — key อยู่ใน Secret Manager | `preflight` (SMTP verify) |
 | 4 | อีเมล Super Admin คนแรก | อีเมลบริษัทของผู้รับผิดชอบระบบ (ไม่ใช่อีเมลส่วนตัว) + คนที่ 2 สำรอง | อีเมล | create-admin |
 | 5 | Secret Manager | เก็บ `DATABASE_URL`, `SESSION_SECRET`, `PII_ENCRYPTION_KEY` (staging ใช้ key **คนละตัว** กับ production), `SMTP_URL` | สิทธิ์อ่านให้ deploy job/เครื่อง staging เท่านั้น | — |
-| 6 | Container registry | registry ส่วนตัว (เช่น GHCR / Artifact Registry) | ชื่อ image | `docker pull` |
+| 6 | Container registry + Git repo | registry ส่วนตัว (เช่น GHCR / Artifact Registry); build image จาก commit ที่ CI ผ่าน ติด tag เวอร์ชัน (ห้าม `:latest`); deploy key แบบอ่านอย่างเดียวให้เครื่อง staging clone repo ได้ | ชื่อ image + tag, commit ที่ใช้ build | `docker pull`, `git clone` |
 
 สร้าง secret แบบสุ่ม (รันบนเครื่องที่เชื่อถือได้ แล้ว **วางลง Secret Manager โดยตรง**):
 ```bash
