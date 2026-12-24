@@ -11,7 +11,8 @@ const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
 const BASE = process.env.BASE_URL ?? 'http://localhost:3000';
 const OUT = process.env.E2E_OUT ?? 'test-results/e2e';
-const PW = 'Demo@12345';
+// Staging: E2E_PASSWORD = SEED_DEMO_PASSWORD (from the secret manager); local/CI default = public demo password
+const PW = process.env.E2E_PASSWORD ?? 'Demo@12345';
 await mkdir(OUT, { recursive: true });
 
 const results = [];

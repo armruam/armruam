@@ -1,6 +1,6 @@
 {
   "name": "rsc-security-management-system",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": true,
   "description": "RSC Security Management System - บริษัท รักษาความปลอดภัย รวมพล เซฟตี้ คอนโทรล จำกัด",
   "type": "module",
@@ -22,7 +22,7 @@
     "test:e2e": "node scripts/e2e.mjs",
     "migrate": "tsx server/src/db/migrate-cli.ts",
     "migrate:prod": "node server/dist/db/migrate-cli.js",
-    "seed:demo": "tsx server/seed/seed-demo.ts",
+    "seed:demo": "tsx server/src/seed/seed-demo.ts",
     "create-admin": "tsx server/src/cli/create-admin.ts",
     "create-admin:prod": "node server/dist/cli/create-admin.js",
     "payroll-report": "tsx server/src/cli/payroll-report.ts",

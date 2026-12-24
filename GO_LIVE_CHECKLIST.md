@@ -13,14 +13,15 @@
 - [ ] Storage volume ถาวร + อยู่ใน backup
 - [ ] `scripts/backup.sh` ตั้ง cron + ทดสอบ `restore.sh` สำเร็จ 1 ครั้งบนเครื่องจริง (บันทึกวันที่)
 - [ ] `npm test` / E2E บน staging ผ่าน, `npm audit` = 0, smoke test ผ่านบน production
-- [ ] ไม่มีบัญชี `@demo.rsc.local` ในฐานข้อมูล production
+- [ ] ไม่มีบัญชี `@demo.rsc.local` ในฐานข้อมูล production (`DEPLOY_ENV=production` → preflight FAIL ถ้าพบ); ข้อมูลทดสอบอยู่บน staging เท่านั้น
 - [ ] SMTP ตั้งค่าและทดสอบรีเซ็ตรหัสผ่านจริง (หรือยอมรับ L-05 และใช้ admin reset)
 - [ ] Monitoring: แจ้งเตือนเมื่อ `/api/ready` ≠ 200 และ error rate สูง; log เก็บ ≥ 90 วัน
 
 ## B. Configuration (HR / Payroll / Accounting)
 
-- [ ] **LEGAL_COMPLIANCE_CHECKLIST.md ลงนามครบ (L1–L13)** และบันทึกค่าที่ยืนยันในระบบพร้อมเหตุผล
-- [ ] Payroll parallel run ตาม **PAYROLL_VERIFICATION.md** ผ่าน (ส่วนต่างที่อธิบายไม่ได้ = 0)
+- [ ] หน่วย Pilot 1 หน่วย: สถานที่จริง + จังหวัด + รูปแบบกะจริง + นโยบายค่าจ้าง กรอกใน LEGAL ส่วนที่ 0
+- [ ] **LEGAL_COMPLIANCE_CHECKLIST.md ยืนยัน L1–L13 และลงนามครบ 4 บทบาท** (L3: คำยืนยันเป็นลายลักษณ์อักษรจาก สปส. สำหรับรูปแบบกะจริง) และบันทึกค่าที่ยืนยันในระบบพร้อมเหตุผล
+- [ ] Payroll เทียบ Excel เดิม 1 รอบ ตาม **PAYROLL_VERIFICATION.md** — ตรวจรายคน, ส่วนต่างที่อธิบายไม่ได้ = 0 **ก่อน** ขออนุมัติจ่ายจริง
 - [ ] `license_check_mode` = 2 หลังนำเข้าข้อมูลใบอนุญาตครบ
 
 - [ ] ตรวจค่าใน ค่าตั้งระบบ → อัตราและสูตร: ค่าแรงขั้นต่ำ, ประกันสังคม (อัตรา/ฐาน/เพดานตามปี), OT, ชั่วโมงสูงสุด, ภาษี, VAT, WHT, วงเงินเบิก, ค่า Costing (ASSUMPTIONS A5–A23)

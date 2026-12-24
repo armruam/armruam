@@ -17,6 +17,7 @@ Minimum: 1 vCPU / 1 GB RAM app, PostgreSQL 2 vCPU / 4 GB, 20 GB storage volume. 
 | Variable | Required | Production value / rule | Checked at startup |
 |---|---|---|---|
 | `NODE_ENV` | ✅ | `production` | enables secure cookies, HSTS, upgrade-insecure-requests |
+| `DEPLOY_ENV` | ✅ | `production` | `production` \| `staging` — unset with `NODE_ENV=production` = production (test-data seed refused, demo accounts = preflight FAIL); `staging` allows `scripts/seed-staging.sh` |
 | `DATABASE_URL` | ✅ | `postgres://rsc_app:<pw>@<host>:5432/rsc` (non-superuser) | required |
 | `DATABASE_SSL` | | `true` for managed DB | |
 | `DATABASE_POOL_MAX` | | 10 | 1–100 |
@@ -76,7 +77,7 @@ docker run --rm --env-file prod.env -e ADMIN_EMAIL=it@raumpol.com registry.examp
 BASE_URL=https://sms.raumpol.com SMOKE_EMAIL=<read-only exec account> SMOKE_PASSWORD=... ./scripts/smoke.sh
 ```
 
-**Never** run `npm run seed:demo` against production (it refuses when `NODE_ENV=production`).
+**Never** load test data into production: the seed refuses unless `DEPLOY_ENV=staging` (or local dev), and staging requires a secret `SEED_DEMO_PASSWORD` (`scripts/seed-staging.sh`).
 
 ## 5. Deployment checklist
 

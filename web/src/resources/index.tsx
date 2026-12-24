@@ -534,7 +534,10 @@ export const overtimeConfig: ResourceConfig = {
     { name: 'site_id', label: 'หน่วยงาน', type: 'remote', remote: R.sites, required: true },
     { name: 'work_date', label: 'วันที่', type: 'date', required: true, defaultValue: todayISO },
     { name: 'hours', label: 'จำนวนชั่วโมง', type: 'number', required: true, min: 0.5, max: 12, step: '0.5' },
-    { name: 'rate_multiplier', label: 'อัตรา OT (เท่า)', type: 'number', defaultValue: 1.5, step: '0.5', min: 1, max: 3 },
+    {
+      name: 'rate_multiplier', label: 'อัตรา OT (เท่า)', type: 'number', defaultValue: 1.5, step: '0.25', min: 1, max: 3,
+      hint: 'งานเฝ้าดูแลสถานที่: OT วันทำงาน ≥ 1.25 เท่า, OT วันหยุด ≥ 2.5 เท่า — ชั่วโมงที่ลงเวลาแล้วระบบคิด OT ให้อัตโนมัติ ใช้คำขอนี้เติมส่วนต่างวันหยุดเท่านั้น (ดู LEGAL L6)',
+    },
     { name: 'reason', label: 'เหตุผล', type: 'textarea', required: true },
   ],
   actions: [

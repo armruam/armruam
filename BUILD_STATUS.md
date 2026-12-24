@@ -56,11 +56,11 @@ _Last updated: 2026-11-29 (Asia/Bangkok) — `main` (base) + working branch `cla
 |---|---|
 | `npm run typecheck` | ✅ |
 | `npm run lint` | ✅ 0 problems |
-| `npm test` (Vitest, real PostgreSQL) | ✅ **130/130** (12 files: unit 23, integration 107) — 2026-11-29, รวม R-17 `tx-commit.test.ts` |
+| `npm test` (Vitest, real PostgreSQL) | ✅ **140/140** (12 files: unit 31, integration 109) — 2026-12-24, รวม R-18/R-19/R-20 (seed guard, OT floor 1.25, SSO cap 2572/2575) |
 | Staging rehearsal (`deploy-staging.sh`, Docker + Caddy HTTPS) | ✅ SUCCESS (STAGING_RUNBOOK §8) |
 | `npm run build` | ✅ |
 | `npm audit` | ✅ 0 vulnerabilities |
-| E2E Playwright | ✅ **88/88** |
+| E2E Playwright | ✅ **88/88** (2026-12-24, Docker image โหมด staging) |
 | `scripts/smoke.sh` | ✅ ALL PASSED (13) |
 | Backup → restore new DB | ✅ |
 | Docker build + run (production mode) | ✅ healthy |

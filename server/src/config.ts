@@ -6,6 +6,8 @@ const bool = z
 
 const schema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+  /** Where this instance runs. Unset + NODE_ENV=production resolves to "production" (strictest). */
+  DEPLOY_ENV: z.enum(['local', 'staging', 'production']).optional(),
   HOST: z.string().default('0.0.0.0'),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
@@ -34,7 +36,18 @@ const schema = z.object({
   TZ_BUSINESS: z.string().default('Asia/Bangkok'),
 });
 
-export type AppConfig = z.infer<typeof schema> & { corsOrigins: string[]; isProd: boolean };
+export type DeployEnv = 'local' | 'staging' | 'production';
+export type AppConfig = z.infer<typeof schema> & { corsOrigins: string[]; isProd: boolean; deployEnv: DeployEnv };
+
+/** Fail-safe resolution: a production build without an explicit DEPLOY_ENV is treated as production. */
+export function resolveDeployEnv(env: { NODE_ENV?: string; DEPLOY_ENV?: string }): DeployEnv {
+  const d = env.DEPLOY_ENV;
+  if (d === 'local' || d === 'staging' || d === 'production') {
+    if (env.NODE_ENV === 'production' && d === 'local') return 'production';
+    return d;
+  }
+  return env.NODE_ENV === 'production' ? 'production' : 'local';
+}
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const parsed = schema.safeParse(env);
@@ -44,6 +57,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   }
   const c = parsed.data;
   const isProd = c.NODE_ENV === 'production';
+  const deployEnv = resolveDeployEnv(c);
+  if (isProd && c.DEPLOY_ENV === 'local') {
+    throw new Error('DEPLOY_ENV=local is not allowed with NODE_ENV=production (use staging or production)');
+  }
   if (isProd) {
     if (/change[-_ ]?me|dev|test|example/i.test(c.SESSION_SECRET)) {
       throw new Error('SESSION_SECRET looks like a placeholder; generate a random value for production');
@@ -58,6 +75,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   return {
     ...c,
     isProd,
+    deployEnv,
     corsOrigins: c.CORS_ORIGINS.split(',').map((s) => s.trim()).filter(Boolean),
   };
 }

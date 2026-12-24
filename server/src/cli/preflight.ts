@@ -36,7 +36,8 @@ async function main() {
     return;
   }
   if (config.NODE_ENV !== 'production') report('WARN', 'NODE_ENV', `is "${config.NODE_ENV}" (staging/production should run "production")`);
-  else report('PASS', 'NODE_ENV=production (secure cookies, HSTS, demo seed refused)');
+  else report('PASS', 'NODE_ENV=production (secure cookies, HSTS)');
+  report('PASS', 'DEPLOY_ENV', `${config.deployEnv}${config.deployEnv === 'production' ? ' (demo/test seed refused)' : ''}`);
   if (!config.TRUST_PROXY) report('WARN', 'TRUST_PROXY', 'false — client IPs in audit log will be the proxy IP when behind a reverse proxy');
   if (config.CORS_ORIGINS) report('WARN', 'CORS_ORIGINS', 'extra origins configured — confirm each is trusted');
 
@@ -84,7 +85,14 @@ async function main() {
     if (hasTable[0].t && applied.has('0001_foundation.sql')) {
       // 4) data safety checks (only once schema exists)
       const { rows: demo } = await pool.query<{ n: number }>(`SELECT count(*)::int n FROM users WHERE email LIKE '%@demo.rsc.local'`);
-      if (demo[0].n > 0) report(config.isProd ? 'FAIL' : 'WARN', 'demo accounts present', `${demo[0].n} @demo.rsc.local users — never use demo data in staging/production`);
+      if (demo[0].n > 0)
+        report(
+          config.deployEnv === 'production' ? 'FAIL' : 'WARN',
+          'demo accounts present',
+          config.deployEnv === 'production'
+            ? `${demo[0].n} @demo.rsc.local users — test data must never exist in production`
+            : `${demo[0].n} @demo.rsc.local users — synthetic test data (allowed on ${config.deployEnv} only; never copy this database to production)`,
+        );
       else report('PASS', 'no demo accounts');
 
       const { rows: admins } = await pool.query<{ n: number }>(

@@ -50,6 +50,9 @@
 | C3 | **High** (กฎหมาย) | ค่าแรงต่ำกว่าค่าจ้างขั้นต่ำบันทึกได้และจ่ายได้ | ✅ บล็อกตอนบันทึก + Payroll review gate |
 | C4 | Medium (ตีความกฎหมาย) | ฐานประกันสังคมรวม OT หรือไม่ | ✅ ตั้งค่าได้ `sso_include_ot` + ต้องให้ฝ่ายกฎหมายยืนยัน (LEGAL L3) |
 | R-17 | **High** | 9 endpoints (สร้างใบแจ้งหนี้, รับชำระ, Reversal/Adjustment Payroll, สร้างเวอร์ชันสัญญา/ใบเสนอราคา, จัดคนแทน, มอบอุปกรณ์, AI→Incident) ส่ง 201 **ก่อน COMMIT** — ถ้า COMMIT ล้มเหลว ผู้ใช้เห็น "สำเร็จ" แต่ข้อมูลหาย, และอ่านทันทีอาจได้ค่าเก่า (พบจาก CI) | ✅ ส่ง response หลัง COMMIT + static guard test |
+| R-18 | **High** | บัญชีข้อมูลทดสอบใช้รหัสสาธารณะใน repo — ถ้าโหลดลง staging ที่เปิดบนอินเทอร์เน็ต ใครก็ login เป็น admin ได้ | ✅ staging ต้องใช้รหัสลับจาก Secret Manager; production ปฏิเสธเสมอ |
+| R-19 | **High** (กฎหมาย) | อัตรา OT ตามกฎกระทรวงงานเฝ้าดูแลสถานที่ พ.ศ. 2568 (มีผล 24 เม.ย. 2569) ยังไม่สะท้อนในระบบ/เอกสาร; ตั้ง OT ต่ำกว่าขั้นต่ำได้ | ✅ ขั้นต่ำ 1.25 บังคับที่ API + วิธีเติม OT วันหยุด 2.5 เท่า |
+| R-20 | Medium (กฎหมาย) | เพดานค่าจ้างประกันสังคม 2572–2574 / 2575+ ไม่มีในระบบ | ✅ migration 0010 |
 | R-16 | Medium | ไฟล์ deploy staging: Caddy ไม่ start เมื่อ ACME_EMAIL ว่าง (พบตอนซ้อม) | ✅ บังคับระบุ |
 | R-14 | **High** | พนักงานที่ลาออก/Blacklist ยัง login ได้จนกว่า admin จะปิดเอง | ✅ ปิดบัญชีอัตโนมัติ + revoke session |
 | R-13 | Low | Concurrent queries บน transaction client (pg deprecation) ใน Payroll calculate | ✅ แก้เป็น sequential |

@@ -118,3 +118,30 @@ describe('C2 weekly rest day', () => {
     expect(fill.body.error.details.code).toBe('CONSECUTIVE_DAYS_EXCEEDED');
   });
 });
+
+describe('statutory rate schedule and floors (LEGAL L2, L6)', () => {
+  const rateOn = async (key: string, d: string) =>
+    Number((await q(`SELECT value FROM settings_rates WHERE key = $1 AND effective_from <= $2::date ORDER BY effective_from DESC LIMIT 1`, [key, d]))[0].value);
+
+  it('SSO wage cap follows the 2568 ministerial regulation: 17,500 (2569–71) → 20,000 (2572–74) → 23,000 (2575→)', async () => {
+    expect(await rateOn('sso_wage_cap', '2025-12-31')).toBe(15000);
+    expect(await rateOn('sso_wage_cap', '2026-01-01')).toBe(17500);
+    expect(await rateOn('sso_wage_cap', '2028-12-31')).toBe(17500);
+    expect(await rateOn('sso_wage_cap', '2029-01-01')).toBe(20000);
+    expect(await rateOn('sso_wage_cap', '2031-12-31')).toBe(20000);
+    expect(await rateOn('sso_wage_cap', '2032-01-01')).toBe(23000);
+  });
+
+  it('OT multiplier cannot be set below the guard-work statutory floor of 1.25x', async () => {
+    const admin = await as('admin');
+    const body = (value: number) => ({ key: 'ot_multiplier', value, effective_from: '2099-01-01', reason: 'ทดสอบเพดานขั้นต่ำตามกฎหมาย' });
+    try {
+      const low = await admin.call('POST', '/api/settings/rates', body(1.2));
+      expect(low.status).toBe(422);
+      expect(low.body.error.message).toMatch(/1\.25/);
+      expect((await admin.call('POST', '/api/settings/rates', body(1.25))).status).toBe(201);
+    } finally {
+      await q(`DELETE FROM settings_rates WHERE key = 'ot_multiplier' AND effective_from = '2099-01-01'`);
+    }
+  });
+});
