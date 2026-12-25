@@ -1,0 +1,48 @@
+# Staging stack on a single Linux VM: app + Caddy (automatic HTTPS). PostgreSQL is a MANAGED service (not in this file).
+# Secrets are NOT in git: the env file is rendered from the secret manager to /etc/rsc/staging.env (chmod 600) at deploy time.
+#   IMAGE=registry.example.com/rsc-sms:<tag> DOMAIN=staging.example.com docker compose -f deploy/staging/compose.yml up -d
+name: rsc-staging
+services:
+  app:
+    image: ${IMAGE:?set IMAGE to the tested image tag}
+    restart: unless-stopped
+    env_file: ${ENV_FILE:-/etc/rsc/staging.env}
+    environment:
+      NODE_ENV: production
+      STORAGE_DIR: /var/lib/rsc/storage
+      TRUST_PROXY: "true"
+    volumes:
+      - rsc_files:/var/lib/rsc/storage
+    expose:
+      - "3000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: "20m", max-file: "10" }
+
+  caddy:
+    image: caddy:2.8
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN (e.g. staging-sms.raumpol.com)}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL (Let's Encrypt expiry notices)}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  rsc_files:
+    external: true          # created by scripts/deploy-staging.sh before migrations run
+    name: rsc-staging_rsc_files
+  caddy_data:
+  caddy_config:

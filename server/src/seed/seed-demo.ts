@@ -1,23 +1,40 @@
 /**
- * DEMO DATA ONLY — never runs automatically and refuses to run in production.
- *   ALLOW_DEMO_SEED=true npm run seed:demo
- * Requires an EMPTY business database (fresh migration). Use SEED_RESET=true to wipe demo data first (non-production only).
+ * SYNTHETIC TEST DATA ONLY — never runs automatically and never in production.
+ *   local/CI:  ALLOW_DEMO_SEED=true npm run seed:demo                      (password: DEMO_PASSWORD)
+ *   staging:   scripts/seed-staging.sh  (DEPLOY_ENV=staging + SEED_DEMO_PASSWORD from the secret manager)
+ * Requires an EMPTY business database (fresh migration). SEED_RESET=true wipes demo data first (local only).
  */
 import pg from 'pg';
-import { createPool, withTx } from '../src/db/pool.js';
-import { calculateRun } from '../src/modules/payroll.js';
-import { calculateCosting } from '../src/domain/costing.js';
-import { resolveCostingParams } from '../src/modules/sales.js';
-import { FieldCipher, hashPassword, randomToken } from '../src/lib/crypto.js';
-import { addDays, bangkokInstant, todayIn } from '../src/lib/util.js';
+import { resolveDeployEnv } from '../config.js';
+import { createPool, withTx } from '../db/pool.js';
+import { calculateRun } from '../modules/payroll.js';
+import { calculateCosting } from '../domain/costing.js';
+import { resolveCostingParams } from '../modules/sales.js';
+import { FieldCipher, hashPassword, randomToken } from '../lib/crypto.js';
+import { addDays, bangkokInstant, todayIn } from '../lib/util.js';
 
+/** Public, committed password — local/CI only. Staging must use SEED_DEMO_PASSWORD. */
 export const DEMO_PASSWORD = 'Demo@12345';
 
 const env = process.env;
-function guard() {
-  if (env.NODE_ENV === 'production') throw new Error('Refusing to seed demo data in production (NODE_ENV=production)');
-  if (!['1', 'true'].includes(String(env.ALLOW_DEMO_SEED))) throw new Error('Set ALLOW_DEMO_SEED=true to run demo seed');
-  if (!env.DATABASE_URL || !env.PII_ENCRYPTION_KEY) throw new Error('DATABASE_URL and PII_ENCRYPTION_KEY are required');
+
+/**
+ * Decide whether (and with which password) demo data may be loaded.
+ * production → always refused; staging → explicit DEPLOY_ENV=staging and a strong secret password; local → public demo password.
+ */
+export function seedGuard(e: NodeJS.ProcessEnv = env): { password: string; deployEnv: 'local' | 'staging' } {
+  const deployEnv = resolveDeployEnv(e);
+  if (deployEnv === 'production') throw new Error('Refusing to seed test data: DEPLOY_ENV resolves to production (NODE_ENV=production without DEPLOY_ENV=staging)');
+  if (!['1', 'true'].includes(String(e.ALLOW_DEMO_SEED))) throw new Error('Set ALLOW_DEMO_SEED=true to run demo seed');
+  if (!e.DATABASE_URL || !e.PII_ENCRYPTION_KEY) throw new Error('DATABASE_URL and PII_ENCRYPTION_KEY are required');
+  if (deployEnv === 'staging') {
+    const pw = e.SEED_DEMO_PASSWORD ?? '';
+    if (pw.length < 16 || pw === DEMO_PASSWORD || !/[a-z]/.test(pw) || !/[A-Z]/.test(pw) || !/\d/.test(pw)) {
+      throw new Error('Staging seed requires SEED_DEMO_PASSWORD from the secret manager (≥16 chars, upper+lower+digit, not the public demo password)');
+    }
+    return { password: pw, deployEnv };
+  }
+  return { password: DEMO_PASSWORD, deployEnv };
 }
 
 // Deterministic pseudo-random (reproducible demo data)
@@ -38,13 +55,13 @@ function thaiId(n: number): string {
 const FIRST = ['สมชาย', 'สมศักดิ์', 'ประสิทธิ์', 'วิชัย', 'สุรชัย', 'ธนพล', 'อนุชา', 'กิตติ', 'ชัยวัฒน์', 'บุญมี', 'สมพร', 'มานพ', 'วีระ', 'ปรีชา', 'อำนาจ', 'สุนทร', 'จักรพันธ์', 'นิพนธ์', 'ทองดี', 'สายสุนีย์', 'มาลี', 'วันเพ็ญ', 'กาญจนา', 'สุภาพร'];
 const LAST = ['ใจดี', 'แสงทอง', 'รักษาดี', 'มั่นคง', 'ศรีสุข', 'บุญมา', 'พรหมมา', 'ทองคำ', 'วงศ์ไทย', 'สุขสวัสดิ์', 'เพชรรัตน์', 'อินทร์แก้ว', 'จันทร์หอม', 'ชัยมงคล'];
 
-export async function seedDemo(pool: pg.Pool, cipher: FieldCipher, log = console.log) {
+export async function seedDemo(pool: pg.Pool, cipher: FieldCipher, log = console.log, password = DEMO_PASSWORD) {
   const { rows: existing } = await pool.query<{ n: number }>(`SELECT count(*)::int n FROM clients`);
   if (existing[0].n > 0) {
     if (!['1', 'true'].includes(String(env.SEED_RESET))) throw new Error('Database already has clients. Seed requires an empty database (or SEED_RESET=true in non-production).');
     await resetBusinessData(pool);
   }
-  const pwHash = await hashPassword(DEMO_PASSWORD);
+  const pwHash = await hashPassword(password);
   const today = todayIn();
   const monthStart = `${today.slice(0, 7)}-01`;
   const prevMonthStart = addDays(monthStart, -1).slice(0, 7) + '-01';
@@ -626,7 +643,8 @@ export async function seedDemo(pool: pg.Pool, cipher: FieldCipher, log = console
 }
 
 export async function resetBusinessData(pool: pg.Pool) {
-  if (env.NODE_ENV === 'production') throw new Error('reset refused in production');
+  // Wipes users too — never on a deployed instance (staging re-seed = fresh database instead)
+  if (env.NODE_ENV === 'production' || resolveDeployEnv(env) !== 'local') throw new Error('reset refused outside local development');
   // audit_logs are append-only by trigger; for demo reset we drop & recreate the trigger temporarily.
   await pool.query(`
     ALTER TABLE audit_logs DISABLE TRIGGER audit_logs_no_update;
@@ -641,15 +659,15 @@ export async function resetBusinessData(pool: pg.Pool) {
   `);
 }
 
-// CLI entry
+// CLI entry (tsx locally, node server/dist/seed/seed-demo.js inside the image)
 if (import.meta.url === `file://${process.argv[1]}`) {
   try {
-    guard();
-    const pool = createPool(env.DATABASE_URL!);
+    const { password, deployEnv } = seedGuard();
+    const pool = createPool(env.DATABASE_URL!, { ssl: ['1', 'true'].includes(String(env.DATABASE_SSL)) });
     const cipher = new FieldCipher(env.PII_ENCRYPTION_KEY!);
     try {
-      await seedDemo(pool, cipher);
-      console.log(`\nDemo accounts (password: ${DEMO_PASSWORD}):`);
+      await seedDemo(pool, cipher, console.log, password);
+      console.log(`\nDemo accounts (${deployEnv === 'staging' ? 'password: SEED_DEMO_PASSWORD from the secret manager' : `password: ${DEMO_PASSWORD}`}):`);
       for (const r of ['admin', 'executive', 'ops', 'area', 'inspector', 'supervisor', 'guard', 'hr', 'payroll', 'accountant', 'sales', 'client', 'ai']) {
         console.log(`  ${r}@demo.rsc.local`);
       }

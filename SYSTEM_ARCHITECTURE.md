@@ -26,7 +26,7 @@ AI vendors (CCTV, LPR, panic, fire, generic) ──► HMAC-signed webhooks
 | `server/src/domain/` | Pure business logic: `payroll-calc.ts`, `costing.ts`, `attendance.ts` (unit tested) |
 | `server/src/modules/` | auth, admin, system, org, hr, workforce, attendance, payroll, operations, quality, sales, billing, dashboard, ai, files |
 | `server/src/adapters/ai/` | Vendor adapters normalising payloads into one `NormalizedAiEvent` |
-| `server/seed/` | Demo data (guarded) |
+| `server/src/seed/` | Synthetic test data (guarded: local/CI, or staging with `DEPLOY_ENV=staging` + secret password; never production) |
 | `server/test/` | Vitest unit + integration (real PostgreSQL, fresh DB per run) |
 | `web/src/` | React SPA: `components/resource.tsx` (config-driven list/form/actions/attachments/history), `resources/index.tsx` (module configs), `pages/*` (dashboard, check-in, payroll, quotations, invoices, admin…) |
 | `scripts/` | backup, restore, smoke, e2e |

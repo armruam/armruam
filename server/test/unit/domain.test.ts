@@ -7,6 +7,8 @@ import { FieldCipher, hashPassword, isValidThaiNationalId, passwordPolicyError, 
 import { distanceMeters, round2, toCsv } from '../../src/lib/util.js';
 import { agingBucket, arStatus, computeInvoiceTotals } from '../../src/modules/billing.js';
 import { scoreChecklist } from '../../src/modules/quality.js';
+import { loadConfig, resolveDeployEnv } from '../../src/config.js';
+import { DEMO_PASSWORD, seedGuard } from '../../src/seed/seed-demo.js';
 
 const rates: PayrollRates = {
   standard_hours_per_day: 8,
@@ -17,6 +19,8 @@ const rates: PayrollRates = {
   pit_personal_allowance: 60000,
   pit_expense_rate: 0.5,
   pit_expense_cap: 100000,
+  sso_include_ot: 0,
+  min_daily_wage: 400,
 };
 const base = {
   employmentType: 'daily' as const,
@@ -85,6 +89,24 @@ describe('payroll calculation', () => {
     const r = calculatePay({ ...base, attendance: [{ workedMinutes: 480, lateMinutes: 0 }], advances: 5000 }, rates);
     expect(r.net_pay).toBeLessThan(0);
     expect((r.calc_detail.warnings as string[]).join()).toContain('ติดลบ');
+  });
+
+  it('SSO base optionally includes OT (configurable interpretation)', () => {
+    const att = Array.from({ length: 26 }, () => ({ workedMinutes: 720, lateMinutes: 0 }));
+    const without = calculatePay({ ...base, attendance: att }, rates);
+    const withOt = calculatePay({ ...base, attendance: att }, { ...rates, sso_include_ot: 1 });
+    expect(without.sso_employee).toBe(520); // 10,400 regular only
+    expect(withOt.sso_employee).toBe(875); // 10,400 + 7,800 OT capped at 17,500
+    expect(withOt.calc_detail.sso_includes_ot).toBe(true);
+  });
+
+  it('flags wages below the statutory minimum', () => {
+    const low = calculatePay({ ...base, dailyWage: 350, attendance: [{ workedMinutes: 480, lateMinutes: 0 }] }, rates);
+    expect(low.calc_detail.below_min_wage).toBe(true);
+    const ok = calculatePay({ ...base, attendance: [{ workedMinutes: 480, lateMinutes: 0 }] }, rates);
+    expect(ok.calc_detail.below_min_wage).toBe(false);
+    const monthlyLow = calculatePay({ ...base, employmentType: 'monthly', monthlySalary: 11000, attendance: [] }, rates);
+    expect(monthlyLow.calc_detail.below_min_wage).toBe(true); // 11,000/30 = 366.67 < 400
   });
 
   it('progressive PIT brackets and SSO rounding', () => {
@@ -224,5 +246,72 @@ describe('AI adapters (vendor-agnostic normalisation)', () => {
   it('quality checklist scoring', () => {
     expect(scoreChecklist([{ item: 'a', passed: true }, { item: 'b', passed: false }])).toBe(50);
     expect(scoreChecklist([])).toBeNull();
+  });
+});
+
+describe('guard-work OT regulation B.E. 2568 (LEGAL L6)', () => {
+  const shift12 = [{ workedMinutes: 720, lateMinutes: 0 }];
+  it('statutory minimum 1.25x on a working day is representable (hourly 50, 4h OT)', () => {
+    const r = calculatePay({ ...base, attendance: shift12 }, { ...rates, ot_multiplier: 1.25 });
+    expect(r.regular_pay).toBe(400);
+    expect(r.ot_pay).toBe(250);
+  });
+
+  it('holiday top-up (ot_multiplier 1.5): one +1.0x request for all hours = 2x normal hours (s.62) + 2.5x OT hours (cl.3)', () => {
+    const r = calculatePay({ ...base, attendance: shift12, approvedOt: [{ hours: 12, multiplier: 1 }] }, rates);
+    expect(round2(r.regular_pay + r.ot_pay)).toBe(8 * 50 * 2 + 4 * 50 * 2.5); // 1300
+  });
+
+  it('holiday top-up (ot_multiplier 1.25): +1.0x for normal hours and +1.25x for OT hours', () => {
+    const r = calculatePay(
+      { ...base, attendance: shift12, approvedOt: [{ hours: 8, multiplier: 1 }, { hours: 4, multiplier: 1.25 }] },
+      { ...rates, ot_multiplier: 1.25 },
+    );
+    expect(round2(r.regular_pay + r.ot_pay)).toBe(1300);
+  });
+});
+
+describe('test-data seed guard (staging only, never production)', () => {
+  const ok = { ALLOW_DEMO_SEED: 'true', DATABASE_URL: 'postgres://x', PII_ENCRYPTION_KEY: 'a'.repeat(64) };
+  const strong = 'Stg-Seed-Passw0rd-2026';
+
+  it('resolves DEPLOY_ENV fail-safe', () => {
+    expect(resolveDeployEnv({ NODE_ENV: 'production' })).toBe('production');
+    expect(resolveDeployEnv({ NODE_ENV: 'production', DEPLOY_ENV: 'local' })).toBe('production');
+    expect(resolveDeployEnv({ NODE_ENV: 'production', DEPLOY_ENV: 'staging' })).toBe('staging');
+    expect(resolveDeployEnv({ NODE_ENV: 'test' })).toBe('local');
+    expect(resolveDeployEnv({ NODE_ENV: 'development', DEPLOY_ENV: 'bogus' })).toBe('local');
+  });
+
+  it('refuses production (explicit or implied)', () => {
+    expect(() => seedGuard({ ...ok, NODE_ENV: 'production' })).toThrow(/production/);
+    expect(() => seedGuard({ ...ok, NODE_ENV: 'production', DEPLOY_ENV: 'local' })).toThrow(/production/);
+    expect(() => seedGuard({ ...ok, NODE_ENV: 'development', DEPLOY_ENV: 'production' })).toThrow(/production/);
+  });
+
+  it('staging requires a strong secret password, never the public demo password', () => {
+    const stg = { ...ok, NODE_ENV: 'production', DEPLOY_ENV: 'staging' };
+    expect(() => seedGuard(stg)).toThrow(/SEED_DEMO_PASSWORD/);
+    expect(() => seedGuard({ ...stg, SEED_DEMO_PASSWORD: DEMO_PASSWORD })).toThrow(/SEED_DEMO_PASSWORD/);
+    expect(() => seedGuard({ ...stg, SEED_DEMO_PASSWORD: 'alllowercase-but-long-1' })).toThrow(/SEED_DEMO_PASSWORD/);
+    expect(seedGuard({ ...stg, SEED_DEMO_PASSWORD: strong })).toEqual({ password: strong, deployEnv: 'staging' });
+    expect(() => seedGuard({ ...stg, ALLOW_DEMO_SEED: 'false', SEED_DEMO_PASSWORD: strong })).toThrow(/ALLOW_DEMO_SEED/);
+  });
+
+  it('local development keeps the public demo password', () => {
+    expect(seedGuard({ ...ok, NODE_ENV: 'development' })).toEqual({ password: DEMO_PASSWORD, deployEnv: 'local' });
+  });
+
+  it('app config rejects DEPLOY_ENV=local on a production build', () => {
+    const env = {
+      NODE_ENV: 'production',
+      DATABASE_URL: 'postgres://x',
+      SESSION_SECRET: 'Q'.repeat(16) + 'z'.repeat(16), // fixture only — not a real secret
+      PII_ENCRYPTION_KEY: 'a'.repeat(64),
+      APP_BASE_URL: 'https://staging.example.org',
+    };
+    expect(loadConfig({ ...env, DEPLOY_ENV: 'staging' }).deployEnv).toBe('staging');
+    expect(loadConfig(env).deployEnv).toBe('production');
+    expect(() => loadConfig({ ...env, DEPLOY_ENV: 'local' })).toThrow(/DEPLOY_ENV/);
   });
 });

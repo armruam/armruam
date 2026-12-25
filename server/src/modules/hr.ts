@@ -2,7 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { writeAudit } from '../lib/audit.js';
 import { isValidThaiNationalId } from '../lib/crypto.js';
-import { badRequest, notFound } from '../lib/errors.js';
+import { badRequest, notFound, unprocessable } from '../lib/errors.js';
+import { getRate } from '../lib/rates.js';
 import { assertPerm, hasPerm } from '../lib/rbac.js';
 import {
   type HookCtx,
@@ -20,7 +21,7 @@ import {
   zReq,
   zUuid,
 } from '../lib/resource.js';
-import { maskTail } from '../lib/util.js';
+import { maskTail, todayIn } from '../lib/util.js';
 
 const employeeFields = {
   employee_code: z
@@ -91,6 +92,25 @@ const employeeCreate = z.object(employeeFields).superRefine((v, ctx) => {
   }
 });
 
+async function assertMinimumWage(ctx: HookCtx, data: Record<string, unknown>, existing: Record<string, unknown> | null) {
+  const touched = !existing || ['employment_type', 'daily_wage', 'monthly_salary'].some((k) => data[k] !== undefined);
+  if (!touched) return;
+  const merged = { ...(existing ?? {}), ...data };
+  const min = await getRate(ctx.db, 'min_daily_wage', todayIn());
+  if (merged.employment_type === 'monthly') {
+    if (Number(merged.monthly_salary) + 0.005 < min * 30) {
+      throw unprocessable(`เงินเดือนต่ำกว่าค่าจ้างขั้นต่ำ (${min} บาท/วัน × 30 = ${(min * 30).toLocaleString()} บาท)`, { field: 'monthly_salary' });
+    }
+  } else if (Number(merged.daily_wage) + 0.005 < min) {
+    throw unprocessable(`ค่าแรงต่อวันต่ำกว่าค่าจ้างขั้นต่ำ ${min} บาท`, { field: 'daily_wage' });
+  }
+}
+
+async function encryptPiiChecked(ctx: HookCtx, data: Record<string, unknown>, existing: Record<string, unknown> | null) {
+  await assertMinimumWage(ctx, data, existing);
+  return encryptPii(ctx, data, existing);
+}
+
 function encryptPii(ctx: HookCtx, data: Record<string, unknown>, existing: Record<string, unknown> | null) {
   const out = { ...data };
   if ('national_id' in out) {
@@ -143,7 +163,7 @@ export const employeesDef = defineResource({
   scope: { site: 't.home_site_id', employee: 't.id' },
   softDelete: true,
   stamp: { created: 'created_by', updated: 'updated_by' },
-  beforeWrite: encryptPii,
+  beforeWrite: encryptPiiChecked,
   afterWrite: async (ctx, row, existing) => {
     // Security: resigned / blacklisted staff lose system access immediately
     if (existing && row.status !== existing.status && ['resigned', 'blacklisted'].includes(String(row.status))) {

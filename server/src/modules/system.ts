@@ -1,10 +1,22 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { writeAudit } from '../lib/audit.js';
-import { notFound } from '../lib/errors.js';
+import { notFound, unprocessable } from '../lib/errors.js';
 import { assertPerm, requireAuth } from '../lib/rbac.js';
 import { scopeSql, zDate } from '../lib/resource.js';
 import { isUuid } from '../lib/util.js';
+
+/**
+ * Statutory floors for rate settings: a value below the floor would make the system pay less than the law requires.
+ * ot_multiplier: guard work as normal duty — Ministerial Regulation on OT/compensation for work over 8 h/day
+ * in guarding premises or property B.E. 2568 (Royal Gazette vol.142 part 29 ก, in force 24 Apr 2569), clause 3: ≥ 1.25×.
+ */
+export const STATUTORY_FLOORS: Record<string, { min: number; message: string }> = {
+  ot_multiplier: {
+    min: 1.25,
+    message: 'อัตรา OT วันทำงานต้องไม่ต่ำกว่า 1.25 เท่า (กฎกระทรวงค่าล่วงเวลางานเฝ้าดูแลสถานที่หรือทรัพย์สิน พ.ศ. 2568 ข้อ 3)',
+  },
+};
 
 const startedAt = new Date();
 
@@ -80,6 +92,8 @@ export async function systemRoutes(app: FastifyInstance) {
       .parse(req.body ?? {});
     const { rows: known } = await app.db.query(`SELECT 1 FROM settings_rates WHERE key = $1 LIMIT 1`, [body.key]);
     if (!known[0]) throw notFound('ไม่พบรหัสค่าตั้งนี้');
+    const floor = STATUTORY_FLOORS[body.key];
+    if (floor && body.value < floor.min) throw unprocessable(floor.message);
     const { rows } = await app.db.query(
       `INSERT INTO settings_rates (key, value, effective_from, description, created_by)
        VALUES ($1,$2,$3,coalesce($4,(SELECT description FROM settings_rates WHERE key=$1 ORDER BY effective_from DESC LIMIT 1)),$5)

@@ -8,12 +8,12 @@
 |---|---|---|
 | Typecheck (server + web) | `npm run typecheck` | ✅ 0 errors |
 | Lint | `npm run lint` | ✅ 0 errors, 0 warnings |
-| Unit tests | `npx vitest run server/test/unit` | ✅ 21/21 |
-| Integration tests (real PostgreSQL, fresh DB) | `npm test` | ✅ 96/96 (รวมทั้งหมด **117/117**, 10 files) |
+| Unit tests | `npx vitest run server/test/unit` | ✅ 31/31 (2026-12-24) |
+| Integration tests (real PostgreSQL, fresh DB) | `npm test` | ✅ 109/109 (รวมทั้งหมด **140/140**, 12 files: unit 31) — รอบล่าสุด 2026-12-24 (หลังแก้ R-18/R-19/R-20) |
 | Migration on brand-new DB | global test setup + `migrate:prod` on empty DB | ✅ 8/8 applied; re-run = no-op; tampered migration detected |
 | Production build | `npm run build` | ✅ server tsc + vite (JS 448 kB / gzip 126 kB) |
 | Clean install | `npm ci && npm run typecheck && npm run lint && npm run build` in a fresh copy | ✅ |
-| Browser E2E (Playwright, desktop/tablet/mobile) | `BASE_URL=… npm run test:e2e` | ✅ **88/88** |
+| Browser E2E (Playwright, desktop/tablet/mobile) | `BASE_URL=… npm run test:e2e` | ✅ **88/88** — รอบล่าสุด 2026-12-24 บน Docker image โหมด staging + ข้อมูลทดสอบ (`E2E_PASSWORD` = รหัสลับ) |
 | Post-deploy smoke | `scripts/smoke.sh` (with login) | ✅ 13/13 |
 | Backup → restore into new DB | `scripts/backup.sh` → `scripts/restore.sh` | ✅ 64 tables restored, row counts match, migrations no-op |
 | Docker image | `docker build` + run (NODE_ENV=production) | ✅ migrate OK, `/api/ready` 200, HSTS+CSP, non-root uid 999, HEALTHCHECK healthy |
@@ -53,6 +53,8 @@ BASE_URL=http://localhost:3000 npm run test:e2e   # screenshots + results.json i
 | Dashboard aggregation | `platform.test.ts`: revenue = SQL sum for month, active employees = SQL count, labour cost final flag, scoped user sees less |
 | AI integration | `platform.test.ts` + unit: HMAC/replay/unknown vendor rejected, adapters normalise 5 formats, idempotent duplicates, unknown device, notify, acknowledge/escalate/create incident |
 | Jobs | `jobs.test.ts`: alert scan dedupe (license/offline device), outbox retry & purge |
+| Legal compliance (v0.1.1) | `compliance.test.ts`: minimum wage on save + payroll review gate, licence expiry/missing (mode 1/2, not overridable), 7th consecutive day blocked/override, partial updates never reset omitted fields |
+| Staging rehearsal (v0.1.1) | `scripts/deploy-staging.sh` end-to-end on Docker + Caddy HTTPS: preflight, backup, migrate, create-admin, smoke — STAGING_RUNBOOK §8 |
 | Rate limiting | `ratelimit.test.ts`: per-session buckets (NAT-safe), anonymous per IP, Thai 429 message |
 
 ## E2E (Playwright) details — `test-results/e2e/results.json`

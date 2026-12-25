@@ -293,7 +293,8 @@ export async function orgRoutes(app: FastifyInstance) {
         [id, Number(maxv[0].v) + 1, auth.userId],
       );
       await writeAudit(db, req, { action: 'create_version', entityType: 'contracts', entityId: rows[0].id, newValues: rows[0], reason });
-      return reply.status(201).send({ data: rows[0] });
+      reply.status(201); // sent by Fastify after withTx() has committed (R-17)
+      return { data: rows[0] };
     });
   });
 }

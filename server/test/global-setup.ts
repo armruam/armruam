@@ -7,7 +7,7 @@ import { randomBytes } from 'node:crypto';
 import pg from 'pg';
 import { runMigrations } from '../src/db/migrate.js';
 import { FieldCipher } from '../src/lib/crypto.js';
-import { seedDemo } from '../seed/seed-demo.js';
+import { seedDemo } from '../src/seed/seed-demo.js';
 
 const ADMIN_URL = process.env.TEST_DATABASE_ADMIN_URL ?? '';
 if (!ADMIN_URL) {
