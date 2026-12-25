@@ -17,6 +17,7 @@
 ### Migrations in this release
 `0010_legal_rates_2569`
 - Security: อัปเดต dependency ทางอ้อม `minimatch` 11.0.9 → 11.0.22 (+ `brace-expansion`, `@isaacs/nonrecursive-glob-match`) ปิด advisory GHSA-3924-r96c-gp9w (low) — `npm audit --omit=dev` = 0
+- Docs: ยืนยันจากต้นฉบับราชกิจจาฯ — VAT 7% ถึง 30 ก.ย. 2570 (พ.ร.ฎ. ฉบับที่ 807 พ.ศ. 2569, 23 ส.ค. 2569) และ WHT 1% ผ่าน e-Withholding Tax ถึง 31 ธ.ค. 2570 รวมค่าบริการ (กฎกระทรวง ฉบับที่ 402 พ.ศ. 2569, 9 ต.ค. 2569)
 
 ## [0.1.1] — 2026-11-29 (Staging-ready, rehearsed; awaiting IT credentials)
 
